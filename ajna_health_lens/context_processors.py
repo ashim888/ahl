@@ -16,6 +16,7 @@ def _legal_pages() -> dict:
         'terms_page': by_slug.get(SitePage.Slug.TERMS),
         'refund_page': by_slug.get(SitePage.Slug.REFUNDS),
         'privacy_page': by_slug.get(SitePage.Slug.PRIVACY),
+        'cookie_page': by_slug.get(SitePage.Slug.COOKIES),
     }
 
 

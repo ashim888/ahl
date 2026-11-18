@@ -2,23 +2,60 @@
 {% comment %}
 Cookie consent. Essential cookies (sign-in, language, form protection, the
 free-article count) need no consent; analytics (Google Analytics) load only
-after "Accept analytics". The choice is kept in the cookie_consent cookie
+after "Accept all cookies" (or the Analytics switch under "Manage
+preferences"). The choice is kept in the cookie_consent cookie
 ("v1:analytics" or "v1:essential") for 180 days; base.html renders the
 gtag script server-side only when it says analytics. Anything with
-data-cookie-settings (footer link, Privacy & data page) reopens this.
+data-cookie-settings (footer link, Privacy & data page, Cookie policy)
+reopens it on the preferences. The Cookie policy page (pages, slug
+cookie-policy) lists each cookie; keep it in step with this file.
 {% endcomment %}
 <div id="cookie-consent" role="dialog" aria-live="polite" aria-labelledby="cookie-consent-title"
      class="{% if cookie_choice_made %}hidden {% endif %}fixed inset-x-0 bottom-0 z-50 p-2 sm:p-6"
      data-analytics-id="{{ GOOGLE_ANALYTICS_ID }}" data-cookie-name="cookie_consent">
-    <div class="max-w-3xl mx-auto bg-card border border-border shadow-2xl p-4 sm:p-6">
+    <div class="max-w-3xl mx-auto bg-card border border-border shadow-2xl p-4 sm:p-6 max-h-[85vh] overflow-y-auto">
         <p id="cookie-consent-title" class="font-display text-base sm:text-lg font-bold">{% trans "Cookies on this site" %}</p>
-        <p class="mt-1.5 sm:mt-2 max-w-[40em] text-[0.8125rem] sm:text-sm text-muted-foreground leading-relaxed">
-            {% trans "We use essential cookies to keep you signed in and the site working. With your permission we’d also like to use analytics cookies (Google Analytics) to understand how the site is used. You can change your mind at any time from “Cookie settings” at the bottom of every page." %}
-            {% for legal_page in legal_pages %}{% if legal_page.slug == 'privacy' %}<a href="{{ legal_page.get_absolute_url }}" class="underline hover:text-accent">{% trans "Privacy policy" %}</a>{% endif %}{% endfor %}
-        </p>
-        <div class="mt-3 sm:mt-4 flex flex-wrap gap-2 sm:gap-3">
-            <button type="button" data-cookie-choice="analytics" class="font-mono-editorial text-xs tracking-widest bg-foreground text-primary-foreground px-5 py-3.5 hover:bg-accent">{% trans "ACCEPT ANALYTICS" %}</button>
-            <button type="button" data-cookie-choice="essential" class="font-mono-editorial text-xs tracking-widest border border-foreground px-5 py-3.5 hover:border-accent hover:text-accent">{% trans "ONLY ESSENTIAL" %}</button>
+
+        {# 1. The message #}
+        <div data-cookie-view="message">
+            <p class="mt-1.5 sm:mt-2 max-w-[42em] text-[0.8125rem] sm:text-sm text-muted-foreground leading-relaxed">
+                {% trans "We use cookies to keep the site working, remember your preferences and, with your permission, analyse our traffic. By clicking “Accept all cookies”, you agree to the storing of cookies on your device. You can customise your settings by clicking “Manage preferences”." %}
+                {% if cookie_page and privacy_page %}{% blocktrans with cookie_url=cookie_page.get_absolute_url privacy_url=privacy_page.get_absolute_url %}For more information, please review our <a href="{{ cookie_url }}" class="underline hover:text-accent">Cookie Policy</a> and <a href="{{ privacy_url }}" class="underline hover:text-accent">Privacy Policy</a>.{% endblocktrans %}
+                {% elif cookie_page %}{% blocktrans with cookie_url=cookie_page.get_absolute_url %}For more information, please review our <a href="{{ cookie_url }}" class="underline hover:text-accent">Cookie Policy</a>.{% endblocktrans %}
+                {% elif privacy_page %}{% blocktrans with privacy_url=privacy_page.get_absolute_url %}For more information, please review our <a href="{{ privacy_url }}" class="underline hover:text-accent">Privacy Policy</a>.{% endblocktrans %}{% endif %}
+            </p>
+            <div class="mt-3 sm:mt-4 flex flex-wrap gap-2 sm:gap-3">
+                <button type="button" data-cookie-choice="analytics" class="font-mono-editorial text-xs tracking-widest bg-foreground text-primary-foreground px-5 py-3.5 hover:bg-accent">{% trans "ACCEPT ALL COOKIES" %}</button>
+                <button type="button" data-cookie-manage class="font-mono-editorial text-xs tracking-widest border border-foreground px-5 py-3.5 hover:border-accent hover:text-accent">{% trans "MANAGE PREFERENCES" %}</button>
+                <button type="button" data-cookie-choice="essential" class="font-mono-editorial text-xs tracking-widest px-3 py-3.5 text-muted-foreground underline underline-offset-4 hover:text-accent">{% trans "Only essential" %}</button>
+            </div>
+        </div>
+
+        {# 2. Manage preferences: one switch per kind of cookie (the Cookie policy lists each cookie). #}
+        <div data-cookie-view="preferences" hidden>
+            <p class="mt-1.5 sm:mt-2 text-[0.8125rem] sm:text-sm text-muted-foreground leading-relaxed">{% trans "Choose which cookies we may use. You can change this at any time from “Cookie settings” at the bottom of every page." %}</p>
+            <ul class="mt-4 divide-y divide-border border-y border-border">
+                <li class="py-3 flex items-start justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-semibold">{% trans "Essential" %}</p>
+                        <p class="mt-0.5 text-xs text-muted-foreground leading-relaxed">{% trans "Keep you signed in, protect forms, remember your language and this choice, and count free articles. The site doesn’t work without them." %}</p>
+                    </div>
+                    <span class="shrink-0 font-mono-editorial text-[0.65rem] tracking-widest text-muted-foreground pt-0.5">{% trans "ALWAYS ON" %}</span>
+                </li>
+                <li class="py-3 flex items-start justify-between gap-4">
+                    <div>
+                        <label for="cookie-analytics" class="text-sm font-semibold">{% trans "Analytics" %}</label>
+                        <p id="cookie-analytics-help" class="mt-0.5 text-xs text-muted-foreground leading-relaxed">{% trans "Google Analytics counts visits and the pages people read, so we know what’s useful. Nothing is used for advertising." %}</p>
+                    </div>
+                    <input type="checkbox" id="cookie-analytics" aria-describedby="cookie-analytics-help" {% if analytics_consent %}checked{% endif %}
+                           class="mt-1 h-5 w-5 shrink-0 accent-accent">
+                </li>
+            </ul>
+            <div class="mt-4 flex flex-wrap gap-2 sm:gap-3">
+                <button type="button" data-cookie-save class="font-mono-editorial text-xs tracking-widest bg-foreground text-primary-foreground px-5 py-3.5 hover:bg-accent">{% trans "SAVE PREFERENCES" %}</button>
+                <button type="button" data-cookie-choice="analytics" class="font-mono-editorial text-xs tracking-widest border border-foreground px-5 py-3.5 hover:border-accent hover:text-accent">{% trans "ACCEPT ALL COOKIES" %}</button>
+                {% if cookie_page %}<a href="{{ cookie_page.get_absolute_url }}" class="self-center text-xs text-muted-foreground underline underline-offset-4 hover:text-accent">{% trans "Cookie Policy" %}</a>{% endif %}
+            </div>
         </div>
     </div>
 </div>
@@ -59,28 +96,45 @@ data-cookie-settings (footer link, Privacy & data page) reopens this.
         window.gtag('config', gaId);
     }
 
+    function apply(choice) {
+        setChoice(choice);
+        banner.classList.add('hidden');
+        analyticsBox.checked = choice === 'analytics';
+        if (choice === 'analytics') {
+            if (gaId) { window['ga-disable-' + gaId] = false; }
+            loadAnalytics();
+        } else {
+            if (gaId) { window['ga-disable-' + gaId] = true; }  // stops an already-loaded tag sending anything more
+            deleteAnalyticsCookies();
+        }
+    }
+
+    var views = {
+        message: banner.querySelector('[data-cookie-view="message"]'),
+        preferences: banner.querySelector('[data-cookie-view="preferences"]'),
+    };
+    var analyticsBox = document.getElementById('cookie-analytics');
+    function show(view) {
+        banner.classList.remove('hidden');
+        views.message.hidden = view !== 'message';
+        views.preferences.hidden = view !== 'preferences';
+        (view === 'preferences' ? analyticsBox : views.message.querySelector('button')).focus();
+    }
+
     banner.querySelectorAll('[data-cookie-choice]').forEach(function (button) {
-        button.addEventListener('click', function () {
-            var choice = button.dataset.cookieChoice;
-            setChoice(choice);
-            banner.classList.add('hidden');
-            if (choice === 'analytics') {
-                if (gaId) { window['ga-disable-' + gaId] = false; }
-                loadAnalytics();
-            } else {
-                if (gaId) { window['ga-disable-' + gaId] = true; }  // stops an already-loaded tag sending anything more
-                deleteAnalyticsCookies();
-            }
-        });
+        button.addEventListener('click', function () { apply(button.dataset.cookieChoice); });
+    });
+    banner.querySelector('[data-cookie-manage]').addEventListener('click', function () { show('preferences'); });
+    banner.querySelector('[data-cookie-save]').addEventListener('click', function () {
+        apply(analyticsBox.checked ? 'analytics' : 'essential');
     });
 
-    // Delegated: "Cookie settings" links can come after this script (the footer).
+    // Delegated: "Cookie settings" links can come after this script (the footer). They open the preferences.
     document.addEventListener('click', function (event) {
         var link = event.target.closest('[data-cookie-settings]');
         if (!link) { return; }
         event.preventDefault();
-        banner.classList.remove('hidden');
-        banner.querySelector('[data-cookie-choice]').focus();
+        show('preferences');
     });
 })();
 </script>

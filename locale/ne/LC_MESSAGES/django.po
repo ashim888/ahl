@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-17 13:28+0545\n"
+"POT-Creation-Date: 2026-11-18 11:23+0545\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1206,6 +1206,12 @@ msgstr "कसरी रद्द गर्ने, र सदस्यता, �
 
 #: pages/views.py:24
 msgid ""
+"Which cookies Ajna Health Lens uses, what each one is for, how long it "
+"lasts, and how to change your choice."
+msgstr "अज्ना हेल्थ लेन्सले कुन कुकी प्रयोग गर्छ, प्रत्येक केका लागि हो, कति समय रहन्छ, र आफ्नो छनोट कसरी बदल्ने।"
+
+#: pages/views.py:25
+msgid ""
 "Answers about subscriptions, payments, free articles, organization access, "
 "pitching stories and your account."
 msgstr ""
@@ -1490,7 +1496,7 @@ msgstr ""
 "दिँदैनौं।"
 
 #: templates/admin_custom/report_form.html:38
-#: templates/pitches/claim_form.html:43 templates/pitches/pitch_form.html:66
+#: templates/pitches/claim_form.html:22 templates/pitches/pitch_form.html:33
 msgid "SENDING…"
 msgstr "पठाइँदै…"
 
@@ -2233,7 +2239,7 @@ msgstr "हामीलाई पठाउनुहोस्"
 
 #: templates/articles/fact_check_list.html:50
 #: templates/articles/includes/fact_check_box.html:20
-#: templates/pitches/claim_form.html:49
+#: templates/pitches/claim_form.html:28
 msgid "How we rate claims"
 msgstr "हामी दाबीलाई कसरी मूल्याङ्कन गर्छौँ"
 
@@ -4041,34 +4047,91 @@ msgstr "खाता चाहिँदैन, पाण्डुलिपि �
 msgid "PITCH A STORY →"
 msgstr "कथा प्रस्ताव गर्नुहोस् →"
 
-#: templates/includes/cookie_consent.html:14
+#: templates/includes/cookie_consent.html:17
 msgid "Cookies on this site"
 msgstr "यस साइटमा कुकीहरू"
 
-#: templates/includes/cookie_consent.html:16
+#: templates/includes/cookie_consent.html:22
 msgid ""
-"We use essential cookies to keep you signed in and the site working. With "
-"your permission we’d also like to use analytics cookies (Google Analytics) "
-"to understand how the site is used. You can change your mind at any time "
-"from “Cookie settings” at the bottom of every page."
-msgstr ""
-"तपाईंलाई साइन इन राख्न र साइट चलाउन हामी आवश्यक कुकीहरू प्रयोग गर्छौं। तपाईंको "
-"अनुमतिमा, साइट कसरी प्रयोग हुन्छ बुझ्न एनालिटिक्स कुकीहरू (Google Analytics) पनि "
-"प्रयोग गर्न चाहन्छौं। हरेक पृष्ठको तल रहेको “कुकी सेटिङ” बाट जुनसुकै बेला आफ्नो निर्णय बदल्न "
-"सक्नुहुन्छ।"
+"We use cookies to keep the site working, remember your preferences and, with "
+"your permission, analyse our traffic. By clicking “Accept all cookies”, you "
+"agree to the storing of cookies on your device. You can customise your "
+"settings by clicking “Manage preferences”."
+msgstr "साइट चलाउन, तपाईंका प्राथमिकता सम्झन, र तपाईंको अनुमतिमा साइटको प्रयोग विश्लेषण गर्न हामी कुकी प्रयोग गर्छौँ। “सबै कुकी स्वीकार गर्नुहोस्” थिच्दा तपाईं आफ्नो उपकरणमा कुकी राख्न सहमत हुनुहुन्छ। “प्राथमिकता मिलाउनुहोस्” थिचेर आफ्नो सेटिङ बदल्न सक्नुहुन्छ।"
 
-#: templates/includes/cookie_consent.html:17
-#: templates/includes/privacy_notice.html:7
-msgid "Privacy policy"
-msgstr "गोपनीयता नीति"
+#: templates/includes/cookie_consent.html:23
+#, python-format
+msgid ""
+"For more information, please review our <a href=\"%(cookie_url)s\" "
+"class=\"underline hover:text-accent\">Cookie Policy</a> and <a "
+"href=\"%(privacy_url)s\" class=\"underline hover:text-accent\">Privacy "
+"Policy</a>."
+msgstr "थप जानकारीका लागि हाम्रो <a href=\"%(cookie_url)s\" class=\"underline hover:text-accent\">कुकी नीति</a> र <a href=\"%(privacy_url)s\" class=\"underline hover:text-accent\">गोपनीयता नीति</a> हेर्नुहोस्।"
 
-#: templates/includes/cookie_consent.html:20
-msgid "ACCEPT ANALYTICS"
-msgstr "एनालिटिक्स स्वीकार्नुहोस्"
+#: templates/includes/cookie_consent.html:24
+#, python-format
+msgid ""
+"For more information, please review our <a href=\"%(cookie_url)s\" "
+"class=\"underline hover:text-accent\">Cookie Policy</a>."
+msgstr "थप जानकारीका लागि हाम्रो <a href=\"%(cookie_url)s\" class=\"underline hover:text-accent\">कुकी नीति</a> हेर्नुहोस्।"
 
-#: templates/includes/cookie_consent.html:21
-msgid "ONLY ESSENTIAL"
+#: templates/includes/cookie_consent.html:25
+#, python-format
+msgid ""
+"For more information, please review our <a href=\"%(privacy_url)s\" "
+"class=\"underline hover:text-accent\">Privacy Policy</a>."
+msgstr "थप जानकारीका लागि हाम्रो <a href=\"%(privacy_url)s\" class=\"underline hover:text-accent\">गोपनीयता नीति</a> हेर्नुहोस्।"
+
+#: templates/includes/cookie_consent.html:28
+#: templates/includes/cookie_consent.html:56
+msgid "ACCEPT ALL COOKIES"
+msgstr "सबै कुकी स्वीकार गर्नुहोस्"
+
+#: templates/includes/cookie_consent.html:29
+msgid "MANAGE PREFERENCES"
+msgstr "प्राथमिकता मिलाउनुहोस्"
+
+#: templates/includes/cookie_consent.html:30
+msgid "Only essential"
 msgstr "आवश्यक मात्र"
+
+#: templates/includes/cookie_consent.html:36
+msgid ""
+"Choose which cookies we may use. You can change this at any time from "
+"“Cookie settings” at the bottom of every page."
+msgstr "हामीले कुन कुकी प्रयोग गर्न पाउने हो, छान्नुहोस्। हरेक पृष्ठको तल रहेको “कुकी सेटिङ” बाट जुनसुकै बेला बदल्न सक्नुहुन्छ।"
+
+#: templates/includes/cookie_consent.html:40
+msgid "Essential"
+msgstr "आवश्यक"
+
+#: templates/includes/cookie_consent.html:41
+msgid ""
+"Keep you signed in, protect forms, remember your language and this choice, "
+"and count free articles. The site doesn’t work without them."
+msgstr "तपाईंलाई लग इन राख्छ, फारम सुरक्षित राख्छ, तपाईंको भाषा र यो छनोट सम्झन्छ, र निःशुल्क लेख गन्छ। यिनबिना साइट चल्दैन।"
+
+#: templates/includes/cookie_consent.html:43
+msgid "ALWAYS ON"
+msgstr "सधैँ खुला"
+
+#: templates/includes/cookie_consent.html:47
+msgid "Analytics"
+msgstr "विश्लेषण"
+
+#: templates/includes/cookie_consent.html:48
+msgid ""
+"Google Analytics counts visits and the pages people read, so we know what’s "
+"useful. Nothing is used for advertising."
+msgstr "Google Analytics ले भ्रमण र मानिसहरूले पढेका पृष्ठ गन्छ, जसले के उपयोगी छ भनेर हामीलाई थाहा हुन्छ। विज्ञापनका लागि केही प्रयोग गरिँदैन।"
+
+#: templates/includes/cookie_consent.html:55
+msgid "SAVE PREFERENCES"
+msgstr "प्राथमिकता सुरक्षित गर्नुहोस्"
+
+#: templates/includes/cookie_consent.html:57
+msgid "Cookie Policy"
+msgstr "कुकी नीति"
 
 #: templates/includes/mobile_subscribe_bar.html:4
 msgid "Read every story."
@@ -4121,6 +4184,10 @@ msgstr ""
 #: templates/includes/privacy_notice.html:6
 msgid "Your email is optional and used only to reply about this report."
 msgstr "इमेल ऐच्छिक हो र यो रिपोर्टबारे जवाफ दिन मात्र प्रयोग गरिन्छ।"
+
+#: templates/includes/privacy_notice.html:7
+msgid "Privacy policy"
+msgstr "गोपनीयता नीति"
 
 #: templates/issues/issue_detail.html:13
 msgid "← ALL ISSUES"
@@ -4408,11 +4475,11 @@ msgstr ""
 "कुनै स्वास्थ्य दाबी देख्नुभयो वा सुन्नुभयो र शंका लाग्यो? हामीलाई पठाउनुहोस्। सम्पादकले हरेक "
 "दाबी पढ्छन्, र धेरै फैलिएका वा हानि पुर्‍याउन सक्ने दाबीलाई प्रमाणसँग जाँचिन्छ।"
 
-#: templates/pitches/claim_form.html:44
+#: templates/pitches/claim_form.html:23
 msgid "SEND THE CLAIM"
 msgstr "दाबी पठाउनुहोस्"
 
-#: templates/pitches/claim_form.html:48
+#: templates/pitches/claim_form.html:27
 msgid ""
 "We can't check every claim, and we don't give personal medical advice. If "
 "you're unwell, talk to a doctor or health worker."
@@ -4533,7 +4600,7 @@ msgstr ""
 "तपाईंका पुराना प्रस्ताव र तिनको स्थिति <a href=\"%(my_pitches_url)s\" "
 "class=\"underline hover:text-accent\">मेरा प्रस्तावहरू</a> मा हेर्नुहोस्।"
 
-#: templates/pitches/pitch_form.html:67
+#: templates/pitches/pitch_form.html:34
 msgid "SUBMIT PITCH"
 msgstr "प्रस्ताव पठाउनुहोस्"
 
@@ -5962,6 +6029,20 @@ msgstr "तपाईंले यो घण्टा धेरै पटक ड�
 msgid ""
 "Your account was not deleted: confirm with your password and tick the box."
 msgstr "खाता मेटाइएन: पासवर्डले पुष्टि गरी बाकसमा चिन्ह लगाउनुहोस्।"
+
+#~ msgid ""
+#~ "We use essential cookies to keep you signed in and the site working. With "
+#~ "your permission we’d also like to use analytics cookies (Google "
+#~ "Analytics) to understand how the site is used. You can change your mind "
+#~ "at any time from “Cookie settings” at the bottom of every page."
+#~ msgstr ""
+#~ "तपाईंलाई साइन इन राख्न र साइट चलाउन हामी आवश्यक कुकीहरू प्रयोग गर्छौं। तपाईंको "
+#~ "अनुमतिमा, साइट कसरी प्रयोग हुन्छ बुझ्न एनालिटिक्स कुकीहरू (Google Analytics) पनि "
+#~ "प्रयोग गर्न चाहन्छौं। हरेक पृष्ठको तल रहेको “कुकी सेटिङ” बाट जुनसुकै बेला आफ्नो निर्णय "
+#~ "बदल्न सक्नुहुन्छ।"
+
+#~ msgid "ONLY ESSENTIAL"
+#~ msgstr "आवश्यक मात्र"
 
 #~ msgid "🎁 GIFT THIS ARTICLE"
 #~ msgstr "🎁 यो लेख उपहार दिनुहोस्"

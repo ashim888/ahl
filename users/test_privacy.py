@@ -270,12 +270,17 @@ class CookieConsentTests(TestCase):
         self.assertNotContains(page, 'googletagmanager.com/gtag/js?id=G-TEST123"')
         self.assertContains(page, 'id="cookie-consent"')
         self.assertNotContains(page, 'class="hidden fixed inset-x-0')
+        for button in ('ACCEPT ALL COOKIES', 'MANAGE PREFERENCES', 'Only essential', 'SAVE PREFERENCES'):
+            self.assertContains(page, button)
+        self.assertContains(page, 'id="cookie-analytics"')  # the Analytics switch, off
+        self.assertNotContains(page, 'id="cookie-analytics" aria-describedby="cookie-analytics-help" checked')
 
     def test_accepted_loads_analytics_and_hides_banner(self):
         self.client.cookies['cookie_consent'] = 'v1:analytics'
         page = self.client.get(reverse('articles:home'))
         self.assertContains(page, 'googletagmanager.com/gtag/js?id=G-TEST123"')
         self.assertContains(page, 'class="hidden fixed inset-x-0')
+        self.assertContains(page, 'id="cookie-analytics" aria-describedby="cookie-analytics-help" checked')  # preferences show it on
 
     def test_only_essential_never_loads_analytics(self):
         self.client.cookies['cookie_consent'] = 'v1:essential'

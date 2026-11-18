@@ -21,6 +21,7 @@ PAGE_DESCRIPTIONS = {
     'terms': _('The rules for reading, subscribing and taking part on Ajna Health Lens.'),
     'privacy': _('What personal data Ajna Health Lens collects, why, how long we keep it, and your rights.'),
     'refund-policy': _('How to cancel, and when and how we refund subscriptions, articles and courses.'),
+    'cookie-policy': _('Which cookies Ajna Health Lens uses, what each one is for, how long it lasts, and how to change your choice.'),
     'faq': _('Answers about subscriptions, payments, free articles, organization access, pitching stories and your account.'),
 }
 
@@ -39,7 +40,7 @@ def faq_structured_data(body: str) -> str:
 
 
 def page(request, slug):
-    """/terms/, /privacy/, /refund-policy/ — senior staff can preview an
+    """/terms/, /privacy/, /refund-policy/, /cookie-policy/ — senior staff can preview an
     unpublished page; everyone else gets a 404 until it's published."""
     site_page = get_object_or_404(SitePage, slug=slug)
     if not site_page.is_published and not (request.user.is_authenticated and request.user.is_senior_staff):

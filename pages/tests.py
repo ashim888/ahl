@@ -1,4 +1,4 @@
-"""Terms / Privacy / Refund policy pages."""
+"""Terms / Privacy / Refund policy / Cookie policy pages."""
 from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -22,11 +22,24 @@ class SitePageTests(TestCase):
     def test_drafts_are_seeded_unpublished_and_hidden(self):
         self.assertEqual(
             sorted(SitePage.objects.values_list('slug', 'is_published')),
-            [('faq', False), ('privacy', False), ('refund-policy', False), ('terms', False)],
+            [('cookie-policy', False), ('faq', False), ('privacy', False), ('refund-policy', False), ('terms', False)],
         )
-        for name in ('terms', 'privacy', 'refunds', 'faq'):
+        for name in ('terms', 'privacy', 'refunds', 'faq', 'cookies'):
             self.assertEqual(self.client.get(reverse(f'pages:{name}')).status_code, 404, name)
         self.assertNotContains(self.client.get(reverse('articles:home')), '/terms/')
+
+    def test_cookie_policy_lists_the_real_cookies_and_the_banner_links_it(self):
+        body = SitePage.objects.get(slug='cookie-policy').body
+        for cookie in ('sessionid', 'csrftoken', 'django_language', 'cookie_consent', '_ga'):
+            self.assertIn(f'<strong>{cookie}', body)
+        home = self.client.get(reverse('articles:home'))
+        self.assertNotContains(home, 'review our <a href="/cookie-policy/"')  # unpublished: not linked
+        SitePage.objects.filter(slug__in=['cookie-policy', 'privacy']).update(is_published=True)
+        cache.clear()
+        home = self.client.get(reverse('articles:home'))
+        self.assertContains(home, 'review our <a href="/cookie-policy/"')
+        self.assertContains(home, 'and <a href="/privacy/"')
+        self.assertEqual(self.client.get(reverse('pages:cookies')).status_code, 200)
 
     def test_drafts_describe_how_billing_works(self):
         terms = SitePage.objects.get(slug='terms').body
@@ -84,6 +97,17 @@ class SitePageTests(TestCase):
             page.title_ne = 'प्रयोगका सर्तहरू'
             page.save()
             self.assertEqual(SitePage.objects.get(pk=page.pk).title, 'प्रयोगका सर्तहरू')
+
+    def test_cookie_policy_comes_in_nepali_too(self):
+        SitePage.objects.filter(slug='cookie-policy').update(is_published=True)
+        cache.clear()
+        self.client.cookies['django_language'] = 'ne'
+        nepali = self.client.get(reverse('pages:cookies'))
+        self.assertContains(nepali, 'कुकी नीति')
+        self.assertContains(nepali, 'आवश्यक कुकी (सधैँ खुला)')
+        self.assertContains(nepali, '<strong>sessionid</strong>')
+        self.client.cookies['django_language'] = 'en'
+        self.assertContains(self.client.get(reverse('pages:cookies')), 'Essential cookies (always on)')
 
     def test_blank_looking_nepali_text_falls_back_to_english(self):
         """The editor leaves '<p>&nbsp;</p>' behind when a box is cleared —
