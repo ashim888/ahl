@@ -36,7 +36,7 @@ class PlanFeature(models.Model):
 
 class SubscriptionPlan(models.Model):
     """A recurring plan a reader can be subscribed to. Self-serve checkout
-    exists (billing/gateway.py — StubGateway, no real processor yet); these
+    exists (billing/views.py, paid through Fonepay — billing/payments.py); these
     can also be granted manually via UserSubscription below.
     """
 
@@ -411,9 +411,11 @@ class Payment(models.Model):
         EXPIRED = 'expired', 'Expired'
         REFUNDED = 'refunded', 'Refunded'
 
-    # Empty only for an institutional payment (the organization paid).
+    # Empty only for an institutional payment (the organization paid). PROTECT:
+    # receipts are tax records, so a user with payments can't be deleted in
+    # admin; "delete my account" (users/privacy.py) anonymises the row instead.
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name='payments',
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name='payments',
     )
     organization = models.ForeignKey(
         Organization, on_delete=models.PROTECT, null=True, blank=True, related_name='payments',

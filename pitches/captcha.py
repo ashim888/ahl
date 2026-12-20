@@ -14,9 +14,7 @@ def verify_turnstile(token, remote_ip=None):
 
     Returns True (treated as passed) when TURNSTILE_SECRET_KEY isn't
     configured — real keys are added later (see ROADMAP.md) — so
-    submissions aren't blocked in dev/CI before then, the same "stub until
-    the real credentials exist" pattern billing/gateway.py already uses for
-    payments. Once a secret key IS configured, fails closed (returns False)
+    submissions aren't blocked in dev/CI before then. Once a secret key IS configured, fails closed (returns False)
     on a missing token, a Cloudflare-reported failure, or a network/timeout
     error — a broken CAPTCHA check should never silently let spam through.
     """

@@ -38,14 +38,14 @@ def check_site_base_url(app_configs, **kwargs):
 
 @register(Tags.security, deploy=True)
 def check_payment_gateway(app_configs, **kwargs):
-    """PAYMENT_GATEWAY defaults to 'stub', which treats every payment as
-    successful — on a live server that gives every paid subscription,
-    article and course away free, silently. Opt out only on a staging
-    server with ALLOW_STUB_PAYMENTS=True."""
-    if settings.DEBUG or settings.PAYMENT_GATEWAY != 'stub' or getattr(settings, 'ALLOW_STUB_PAYMENTS', False):
+    """PAYMENT_GATEWAY defaults to 'stub'. Anything but 'fonepay' (a typo
+    included) treats every payment as successful — on a live server that
+    gives every paid subscription, article and course away free, silently.
+    Opt out only on a staging server with ALLOW_STUB_PAYMENTS=True."""
+    if settings.DEBUG or settings.PAYMENT_GATEWAY == 'fonepay' or getattr(settings, 'ALLOW_STUB_PAYMENTS', False):
         return []
     return [Error(
-        'PAYMENT_GATEWAY is "stub" with DEBUG off — every checkout succeeds without payment.',
+        f'PAYMENT_GATEWAY is "{settings.PAYMENT_GATEWAY}" with DEBUG off — every checkout succeeds without payment.',
         hint='Set PAYMENT_GATEWAY=fonepay (and the FONEPAY_* values) in the server .env. '
              'On a staging server only, ALLOW_STUB_PAYMENTS=True silences this.',
         id='ajna.E003',

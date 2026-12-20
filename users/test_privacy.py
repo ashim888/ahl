@@ -65,7 +65,7 @@ class DataExportTests(TestCase):
 @FAST_PASSWORD_HASHERS
 class SelfServiceDeletionTests(TestCase):
     def setUp(self):
-        self.reader = make_user()
+        self.reader = make_user(email_confirmed_at=timezone.now())
         self.article = Article.objects.create(title='Story', slug='erase-story', status=Article.Status.PUBLISHED)
         self.plan = SubscriptionPlan.objects.create(
             name='Monthly', plan_type=SubscriptionPlan.PlanType.INDIVIDUAL_MONTHLY, price=499, duration_days=30,
@@ -270,8 +270,13 @@ class CookieConsentTests(TestCase):
         self.assertNotContains(page, 'googletagmanager.com/gtag/js?id=G-TEST123"')
         self.assertContains(page, 'id="cookie-consent"')
         self.assertNotContains(page, 'class="hidden fixed inset-x-0')
-        for button in ('ACCEPT ALL COOKIES', 'MANAGE PREFERENCES', 'Only essential', 'SAVE PREFERENCES'):
+        for button in ('ACCEPT ALL COOKIES', 'MANAGE PREFERENCES', 'ONLY ESSENTIAL', 'SAVE PREFERENCES'):
             self.assertContains(page, button)
+        # Refusing looks exactly as weighty as accepting.
+        import re
+        message = page.content.decode().split('data-cookie-view="message"')[1].split('data-cookie-view="preferences"')[0]
+        styles = dict(re.findall(r'data-cookie-choice="(\w+)" class="([^"]+)"', message))
+        self.assertEqual(styles['analytics'], styles['essential'])
         self.assertContains(page, 'id="cookie-analytics"')  # the Analytics switch, off
         self.assertNotContains(page, 'id="cookie-analytics" aria-describedby="cookie-analytics-help" checked')
 
@@ -366,3 +371,71 @@ class FooterBusinessDetailsTests(TestCase):
         self.assertContains(page, 'Ajna Media Pvt. Ltd.')
         self.assertContains(page, 'PAN 600123456')
         self.assertContains(page, 'Lalitpur, Nepal')
+
+
+class SignedOutPitchPrivacyTests(TestCase):
+    """Pitches and claims sent without signing in belong to their sender too."""
+
+    def setUp(self):
+        from pitches.models import StoryPitch
+
+        self.user = User.objects.create_user(email='Sender@example.com', password='pw', first_name='S', last_name='N',
+                                             email_confirmed_at=timezone.now())
+        self.pitch = StoryPitch.objects.create(title='A claim', summary='s', kind=StoryPitch.Kind.CLAIM,
+                                               submitter_name='Real Name', submitter_email='sender@example.com')
+
+    def test_erasure_removes_the_name_and_address(self):
+        from users.privacy import ERASED_NAME, erase_user
+
+        erase_user(self.user)
+        self.pitch.refresh_from_db()
+        self.assertEqual((self.pitch.submitter_name, self.pitch.submitter_email), (ERASED_NAME, ''))
+
+    def test_export_includes_them_only_for_a_confirmed_address(self):
+        from users.privacy import export_user_data
+
+        self.assertEqual([p['title'] for p in export_user_data(self.user)['story_pitches']], ['A claim'])
+        self.user.email_confirmed_at = None  # anyone can sign up with this address
+        self.assertEqual(export_user_data(self.user)['story_pitches'], [])
+
+
+class UnconfirmedAddressTests(TestCase):
+    """Someone who signs up with another person's address, and never confirms
+    it, must not be able to download or delete what that person sent us."""
+
+    def setUp(self):
+        from admin_custom.models import ContentReport
+
+        self.article = Article.objects.create(title='Story', slug='unconfirmed-story', status=Article.Status.PUBLISHED)
+        self.subscriber = Subscriber.objects.create(email='victim@example.com', status=Subscriber.Status.CONFIRMED)
+        self.comment = comment_on(self.article, name='Victim', email='victim@example.com')
+        self.pitch = StoryPitch.objects.create(title='Their pitch', summary='s', submitter_name='Victim',
+                                               submitter_email='victim@example.com')
+        self.report = ContentReport.objects.create(
+            article=self.article, target_summary='Story', reason=ContentReport.Reason.choices[0][0],
+            reporter_name='Victim', reporter_email='victim@example.com',
+        )
+        self.impostor = make_user('Victim@example.com')
+
+    def test_privacy_page_asks_to_confirm_first(self):
+        self.client.force_login(self.impostor)
+        response = self.client.get(reverse('users:privacy'))
+        self.assertContains(response, reverse('users:send_email_confirmation'))
+        self.assertContains(response, 'href="#your-data"')
+        self.impostor.email_confirmed_at = timezone.now()
+        self.impostor.save(update_fields=['email_confirmed_at'])
+        response = self.client.get(reverse('users:privacy'))
+        self.assertNotContains(response, reverse('users:send_email_confirmation'))
+
+    def test_export_leaves_out_their_rows(self):
+        data = privacy.export_user_data(self.impostor)
+        for key in ('newsletter', 'comments', 'reports_sent', 'story_pitches'):
+            self.assertEqual(data[key], [], key)
+
+    def test_erasure_leaves_their_rows_alone(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            privacy.erase_user(self.impostor)
+        self.assertTrue(Subscriber.objects.filter(pk=self.subscriber.pk).exists())
+        for row, field in ((self.comment, 'user_email'), (self.pitch, 'submitter_email'), (self.report, 'reporter_email')):
+            row.refresh_from_db()
+            self.assertEqual(getattr(row, field), 'victim@example.com')

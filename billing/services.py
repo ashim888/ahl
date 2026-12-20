@@ -28,11 +28,17 @@ def next_start_date(user):
     return current_end + datetime.timedelta(days=1) if current_end and current_end >= today else today
 
 
+def last_day(start, days):
+    """The last day of `days` days of access from `start`. Both ends count,
+    so 30 days from the 1st run to the 30th."""
+    return start + datetime.timedelta(days=days - 1)
+
+
 def start_subscription(user, plan, payment_reference=''):
     start = next_start_date(user)
     return UserSubscription.objects.create(
         user=user, plan=plan, status=UserSubscription.Status.ACTIVE,
-        start_date=start, end_date=start + datetime.timedelta(days=plan.duration_days),
+        start_date=start, end_date=last_day(start, plan.duration_days),
         payment_reference=payment_reference,
     )
 

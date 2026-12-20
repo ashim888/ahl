@@ -424,6 +424,13 @@
                    class="font-mono-editorial text-[0.65rem] tracking-widest px-5 py-4 border-b-2 whitespace-nowrap {% if path == '/' %}border-accent text-accent{% else %}border-transparent hover:text-accent{% endif %}">
                     {% trans "HOME" %}
                 </a>
+                {% comment %} Fact checks sit beside Home, not in the footer: checking health claims is what the site is for. {% endcomment %}
+                {% trans "Fact checks" as fact_checks_label %}
+                <a href="{% url 'articles:fact_check_list' %}"
+                   class="font-mono-editorial text-[0.65rem] tracking-widest px-5 py-4 border-b-2 whitespace-nowrap {% if '/fact-checks/' in path %}border-accent text-accent{% else %}border-transparent hover:text-accent{% endif %}"
+                   {% if '/fact-checks/' in path %}aria-current="page"{% endif %}>
+                    {{ fact_checks_label|upper }}
+                </a>
                 {% include 'includes/main_nav.html' with mobile=False %}
                 {% comment %} <a href="{% url 'articles:article_list' %}"
                    class="font-mono-editorial text-[0.65rem] tracking-widest px-5 py-4 border-b-2 whitespace-nowrap {% if '/articles/' in path %}border-accent text-accent{% else %}border-transparent hover:text-accent{% endif %}">
@@ -447,6 +454,9 @@
             </form>
             <nav class="px-4 py-4 space-y-1" aria-label="{% trans 'Main menu' %}">
                 <a href="{% url 'articles:home' %}" class="block py-3 font-mono-editorial text-xs tracking-widest {% if path == '/' %}text-accent{% endif %}">{% trans "HOME" %}</a>
+                {% trans "Fact checks" as fact_checks_label %}
+                <a href="{% url 'articles:fact_check_list' %}" class="block py-3 font-mono-editorial text-xs tracking-widest {% if '/fact-checks/' in path %}text-accent{% endif %}"
+                   {% if '/fact-checks/' in path %}aria-current="page"{% endif %}>{{ fact_checks_label|upper }}</a>
                 {% include 'includes/main_nav.html' with mobile=True %}
                 <a href="{% url 'articles:article_list' %}" class="block py-3 font-mono-editorial text-xs tracking-widest {% if '/articles/' in path %}text-accent{% endif %}">{% trans "ARTICLES" %}</a>
                 <a href="{% url 'editorial_board:public_list' %}" class="block py-3 font-mono-editorial text-xs tracking-widest {% if '/about/' in path %}text-accent{% endif %}">{% trans "ABOUT" %}</a>

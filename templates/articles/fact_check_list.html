@@ -26,7 +26,7 @@
             <article class="py-6 grid gap-4 sm:grid-cols-[minmax(0,1fr)_16rem] sm:gap-8 verdict--{{ article.fact_check_verdict }}">
                 <div class="min-w-0 max-w-3xl">
                     <p class="font-mono-editorial text-[0.65rem] tracking-widest text-muted-foreground">{% trans "CLAIM" %}{% if article.fact_check_claim_source %} · {{ article.fact_check_claim_source }}{% endif %}</p>
-                    <p lang="{{ article.fact_check_claim|content_lang }}" class="mt-1 text-lg leading-snug" style="font-family: Georgia, serif;">“{{ article.fact_check_claim|truncatechars:220 }}”</p>
+                    <p lang="{{ article.fact_check_claim|content_lang }}" class="mt-1 font-display text-lg leading-snug">“{{ article.fact_check_claim|truncatechars:220 }}”</p>
                     <h2 lang="{{ article.title|content_lang }}" class="mt-3 font-display text-base font-bold leading-snug">
                         <a href="{% url 'articles:article_detail' article.slug %}" class="hover:underline underline-offset-4">{{ article.title }}</a>
                     </h2>
@@ -43,12 +43,17 @@
         {% endfor %}
     </div>
 
-    <p class="mt-10 text-sm text-muted-foreground">
-        {% trans "Seen a health claim you're not sure about?" %}
-        <a href="{% url 'pitches:claim_create' %}" class="font-semibold text-foreground underline underline-offset-4 hover:text-accent">{% trans "Send it to us" %}</a>
-        · <a href="{% url 'editorial_board:public_list' %}?tab=policies" class="underline underline-offset-4 hover:text-accent">{% trans "How we rate claims" %}</a>
-    </p>
-
     {% include 'includes/pagination_editorial.html' %}
+
+    {% comment %} Readers send the claims we check: the page's main action, not a footnote. {% endcomment %}
+    <section class="mt-10 border-t border-border pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5" aria-labelledby="send-claim-heading">
+        <h2 id="send-claim-heading" class="font-display text-xl font-bold" style="text-wrap: balance;">{% trans "Seen a health claim you're not sure about?" %}</h2>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+            {% trans "Send a claim to check" as claim_label %}
+            <a href="{% url 'pitches:claim_create' %}"
+               class="font-mono-editorial text-xs tracking-widest bg-foreground text-primary-foreground px-6 py-3.5 hover:bg-accent transition-colors whitespace-nowrap">{{ claim_label|upper }} →</a>
+            <a href="{% url 'editorial_board:public_list' %}?tab=policies" class="text-sm text-muted-foreground underline underline-offset-4 hover:text-accent">{% trans "How we rate claims" %}</a>
+        </div>
+    </section>
 </div>
 {% endblock %}

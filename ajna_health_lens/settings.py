@@ -522,6 +522,10 @@ COMMENTS_APP = 'django_comments_xtd'
 # AllowAny.
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+    # /comments/api/ posts comments too, past the comment form's own limit
+    # (comments_views.py): same 10 a minute here.
+    'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.UserRateThrottle'],
+    'DEFAULT_THROTTLE_RATES': {'user': '10/min'},
 }
 
 # Nesting depth for replies (0 = flat, no replies at all). 3 matches what
@@ -625,7 +629,7 @@ LOGGING = {
         },
     },
     # Catches this app's own best-effort loggers — ajna_health_lens/mail.py,
-    # billing/gateway.py, newsletter/tasks.py (the fault-injection wrappers
+    # newsletter/tasks.py (the fault-injection wrappers
     # that log-and-swallow an exception instead of raising, see
     # ROADMAP.md's fault-injection entry) — none of which live under the
     # 'django' logger namespace, so they'd otherwise reach console only via
@@ -661,6 +665,10 @@ CACHES = {
         'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
         'LOCATION': 'django_cache_table',
         'TIMEOUT': 300,  # 5 minutes — short enough that a publish/unpublish is never stale for long
+        # Django's default is 300 rows; past it, rows are deleted in alphabetical
+        # order. Each picture keeps a row for good (image_tags.py), so the worker
+        # heartbeat, Fonepay login and rate-limit counters were the ones thrown out.
+        'OPTIONS': {'MAX_ENTRIES': 10000},
     },
 }
 
@@ -707,7 +715,7 @@ PODCAST_SPOTIFY_URL = os.environ.get('PODCAST_SPOTIFY_URL', '')
 CURRENCY_SYMBOL = 'Rs.'
 CURRENCY_CODE = 'NPR'
 
-# Payment gateway (billing/gateway.py). "stub" = checkout always succeeds
+# Payment gateway (billing/views.py _pay_with_quote). "stub" = checkout always succeeds
 # with no money moving (development/tests); "fonepay" = real Fonepay
 # Checkout (billing/fonepay.py): the reader pays by QR or their bank app and
 # access is granted only after the server confirms the payment with Fonepay.

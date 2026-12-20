@@ -1,7 +1,10 @@
 /* Type-ahead for search boxes marked data-search-suggest (base.html header).
    An accessible combobox: suggestions from /search/suggest/ as you type,
    ↑/↓ to move, Enter to open, Esc to close. Without JavaScript the form
-   still submits to the full search page. */
+   still submits to the full search page.
+   The header's top row hides whatever overflows it (it collapses on
+   scroll), so a box inside it gets a list fixed to the page, placed under
+   the box each time it opens, like the account menu in base.html. */
 (function () {
   document.querySelectorAll('form[data-search-suggest]').forEach(function (form, index) {
     var input = form.querySelector('input[name="q"]');
@@ -10,9 +13,24 @@
     var list = document.createElement('ul');
     list.id = listId;
     list.setAttribute('role', 'listbox');
-    list.className = 'hidden absolute left-0 right-0 top-full z-50 mt-1 bg-card border border-foreground shadow-xl text-left';
-    form.style.position = 'relative';
-    form.appendChild(list);
+    var pinned = !!form.closest('.header-top-collapse-inner');
+    list.className = 'hidden z-50 bg-card border border-foreground shadow-xl text-left ' +
+      (pinned ? 'fixed max-h-[70vh] overflow-y-auto' : 'absolute left-0 right-0 top-full mt-1');
+    if (pinned) {
+      document.body.appendChild(list);
+    } else {
+      form.style.position = 'relative';
+      form.appendChild(list);
+    }
+
+    function place() {
+      if (!pinned) { return; }
+      var box = form.getBoundingClientRect();
+      var width = Math.min(Math.max(box.width, 360), window.innerWidth - 32);
+      list.style.top = (box.bottom + 4) + 'px';
+      list.style.left = Math.max(16, Math.min(box.left, window.innerWidth - width - 16)) + 'px';
+      list.style.width = width + 'px';
+    }
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-expanded', 'false');
@@ -57,6 +75,7 @@
         return li;
       });
       if (items.length) {
+        place();
         list.classList.remove('hidden');
         input.setAttribute('aria-expanded', 'true');
       } else {
@@ -87,5 +106,10 @@
       else if (event.key === 'Enter' && active >= 0) { event.preventDefault(); window.location = items[active].dataset.url; }
     });
     input.addEventListener('blur', function () { setTimeout(close, 150); });
+    if (pinned) {
+      // The header moves as the page scrolls; a fixed list would be left behind.
+      window.addEventListener('scroll', function () { if (!list.classList.contains('hidden')) { place(); } }, {passive: true});
+      window.addEventListener('resize', close);
+    }
   });
 })();

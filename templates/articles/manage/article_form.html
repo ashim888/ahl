@@ -180,7 +180,7 @@
 
                 <details class="group" {% if form.references.errors or form.instance.references %}open{% endif %}>
                     <summary class="cursor-pointer text-sm font-medium text-gray-600 hover:text-gray-900 select-none">References <span class="font-normal text-gray-400">(optional)</span></summary>
-                    {% if uncited_warning %}<p class="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800" role="note">{{ uncited_warning }}</p>{% endif %}
+                    {% for warning in source_warnings %}<p class="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800" role="note">{{ warning }}</p>{% endfor %}
                     <div class="mt-4">{% include 'admin_dashboard/includes/form_field.html' with field=form.references %}</div>
                 </details>
             </section>

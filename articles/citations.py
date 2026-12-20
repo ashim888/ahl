@@ -55,3 +55,31 @@ def uncited_references_warning(article) -> str:
         f'This article lists {sources} but the text doesn\'t cite any. '
         'Type [1], [2]… after each claim that comes from a source, so readers can check it.'
     )
+
+
+# A reference a reader can follow: a web address, a DOI, or at least a year
+# (Latin or Devanagari digits) to search the title with.
+FINDABLE_REFERENCE = re.compile(r'https?://|www\.|\b10\.\d{4,9}/|\b(?:19|20)\d{2}\b|[१२][०-९]{3}', re.IGNORECASE)
+
+
+def unfindable_references_warning(article) -> str:
+    """The editor's warning when some references have no link, DOI or year,
+    so a reader has nothing to look the source up by ("WHO reports").
+    Empty when every reference has one."""
+    missing = [
+        line.strip() for line in (article.references or '').splitlines()
+        if line.strip() and not FINDABLE_REFERENCE.search(line)
+    ]
+    if not missing:
+        return ''
+    which = ', '.join(f'"{line[:40]}{"…" if len(line) > 40 else ""}"' for line in missing[:3])
+    more = f' and {len(missing) - 3} more' if len(missing) > 3 else ''
+    return (
+        f'{len(missing)} reference{"s have" if len(missing) > 1 else " has"} no link, DOI or year, '
+        f'so readers can\'t find the source: {which}{more}. Add the web address or DOI, or at least the year.'
+    )
+
+
+def source_warnings(article) -> list[str]:
+    """Both reference warnings, for the edit form and the publish message."""
+    return [w for w in (uncited_references_warning(article), unfindable_references_warning(article)) if w]

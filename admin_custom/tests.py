@@ -430,7 +430,7 @@ class AnalyticsRetentionTests(TestCase):
 
         deleted = prune_analytics_events(400)
 
-        self.assertEqual(deleted, {'ArticleView': 1, 'KeywordEvent': 1, 'AdEvent': 1})
+        self.assertEqual(deleted, {'ArticleView': 1, 'KeywordEvent': 1, 'AdEvent': 1, 'MeteredArticleRead': 0})
         self.assertEqual((ArticleView.objects.count(), KeywordEvent.objects.count(), AdEvent.objects.count()), (1, 1, 1))
 
     def test_daily_schedule_exists(self):

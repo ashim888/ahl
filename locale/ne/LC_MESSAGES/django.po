@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 11:23+0545\n"
+"POT-Creation-Date: 2026-12-20 22:52+0545\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -294,7 +294,7 @@ msgstr ""
 
 #: articles/views.py:395 editorial_board/views.py:125
 #: templates/articles/correction_list.html:4
-#: templates/articles/correction_list.html:7 templates/base.html:639
+#: templates/articles/correction_list.html:7 templates/base.html:650
 msgid "Corrections"
 msgstr "सच्याइहरू"
 
@@ -321,7 +321,8 @@ msgid ""
 msgstr "सरल भाषामा व्याख्या गरिएका स्वास्थ्य प्रमाण: %(site)s का पडकास्ट एपिसोडहरू।"
 
 #: articles/views.py:472 templates/articles/fact_check_list.html:9
-#: templates/base.html:626 templates/pitches/claim_form.html:15
+#: templates/base.html:432 templates/base.html:462 templates/base.html:637
+#: templates/pitches/claim_form.html:15
 msgid "Fact checks"
 msgstr "तथ्य जाँच"
 
@@ -368,7 +369,7 @@ msgid "Archived articles from %(site)s."
 msgstr "%(site)s का पुराना लेखहरू।"
 
 #: articles/views.py:617 templates/articles/for_you.html:9
-#: templates/base.html:387 templates/base.html:466
+#: templates/base.html:387 templates/base.html:477
 msgid "For You"
 msgstr "तपाईंका लागि"
 
@@ -394,7 +395,7 @@ msgid "Your gift link is ready — copy it below to share."
 msgstr "तपाईंको उपहार लिंक तयार छ — साझा गर्न तल प्रतिलिपि गर्नुहोस्।"
 
 #: articles/views.py:1022 templates/articles/reading_list.html:9
-#: templates/base.html:390 templates/base.html:467
+#: templates/base.html:390 templates/base.html:478
 msgid "Reading List"
 msgstr "पठन सूची"
 
@@ -479,15 +480,15 @@ msgstr "पठाइएन (%(domains)s को ठेगाना होइन):
 msgid "Subscriptions can only be cancelled within %(days)s days of paying."
 msgstr "सदस्यता भुक्तानी गरेको %(days)s दिनभित्र मात्र रद्द गर्न सकिन्छ।"
 
-#: billing/promo_views.py:33 billing/views.py:110
+#: billing/promo_views.py:33 billing/views.py:108
 msgid "We don’t recognise that code — check the spelling."
 msgstr "हामीले त्यो कोड चिनेनौं — हिज्जे जाँच्नुहोस्।"
 
-#: billing/promo_views.py:43 billing/promotions.py:159
+#: billing/promo_views.py:43 billing/promotions.py:167
 msgid "Free trials are for people who haven’t subscribed before."
 msgstr "निःशुल्क परीक्षण पहिले सदस्यता नलिएकाहरूका लागि मात्र हो।"
 
-#: billing/promo_views.py:49 billing/promotions.py:62
+#: billing/promo_views.py:49 billing/promotions.py:63
 msgid "This code is no longer active."
 msgstr "यो कोड अब सक्रिय छैन।"
 
@@ -504,29 +505,29 @@ msgid ""
 msgstr ""
 "तपाईंको निःशुल्क परीक्षण सुरु भयो — %(date)s सम्म पूर्ण पहुँच। केही पनि स्वतः नवीकरण हुँदैन।"
 
-#: billing/promotions.py:64
+#: billing/promotions.py:65
 #, python-format
 msgid "This code can be used from %(date)s."
 msgstr "यो कोड %(date)s देखि प्रयोग गर्न सकिन्छ।"
 
-#: billing/promotions.py:66
+#: billing/promotions.py:67
 msgid "This code has expired."
 msgstr "यो कोडको म्याद सकियो।"
 
-#: billing/promotions.py:68
+#: billing/promotions.py:69
 msgid "This code has been fully used."
 msgstr "यो कोड पूरै प्रयोग भइसक्यो।"
 
-#: billing/promotions.py:70
+#: billing/promotions.py:71
 msgid "You’ve already used this code."
 msgstr "तपाईंले यो कोड पहिले नै प्रयोग गरिसक्नुभयो।"
 
-#: billing/promotions.py:73
+#: billing/promotions.py:74
 #, python-format
 msgid "This code is only for email addresses at %(domains)s."
 msgstr "यो कोड %(domains)s का इमेल ठेगानाहरूका लागि मात्र हो।"
 
-#: billing/promotions.py:75
+#: billing/promotions.py:76
 msgid ""
 "Confirm your email address first (from your Billing page) — this code needs "
 "a confirmed address."
@@ -534,50 +535,50 @@ msgstr ""
 "पहिले आफ्नो इमेल ठेगाना पुष्टि गर्नुहोस् (बिलिङ पेजबाट) — यो कोडका लागि पुष्टि गरिएको "
 "ठेगाना चाहिन्छ।"
 
-#: billing/promotions.py:78
+#: billing/promotions.py:79
 msgid "This code is for new subscribers only."
 msgstr "यो कोड नयाँ सदस्यहरूका लागि मात्र हो।"
 
-#: billing/promotions.py:84
+#: billing/promotions.py:85
 msgid ""
 "This is a free-trial code — activate it on the “Redeem a code” page instead."
 msgstr "यो निःशुल्क परीक्षण कोड हो — यसलाई “कोड प्रयोग गर्नुहोस्” पेजमा सक्रिय गर्नुहोस्।"
 
-#: billing/promotions.py:88
+#: billing/promotions.py:89
 msgid "This code can’t be used on subscriptions."
 msgstr "यो कोड सदस्यतामा प्रयोग गर्न मिल्दैन।"
 
-#: billing/promotions.py:90
+#: billing/promotions.py:91
 msgid "This code can’t be used on this plan."
 msgstr "यो कोड यो योजनामा प्रयोग गर्न मिल्दैन।"
 
-#: billing/promotions.py:93
+#: billing/promotions.py:94
 msgid "This code can’t be used on special articles."
 msgstr "यो कोड विशेष लेखमा प्रयोग गर्न मिल्दैन।"
 
-#: billing/promotions.py:96
+#: billing/promotions.py:97
 msgid "This code can’t be used on training courses."
 msgstr "यो कोड तालिम कोर्समा प्रयोग गर्न मिल्दैन।"
 
-#: billing/promotions.py:98
+#: billing/promotions.py:99
 msgid "This code can’t be used on this course."
 msgstr "यो कोड यो कोर्समा प्रयोग गर्न मिल्दैन।"
 
-#: billing/promotions.py:156
+#: billing/promotions.py:164
 msgid "This is a discount code — enter it at checkout when you subscribe."
 msgstr "यो छुट कोड हो — सदस्यता लिँदा भुक्तानीमा यसलाई लेख्नुहोस्।"
 
-#: billing/views.py:124
+#: billing/views.py:122
 #, python-format
 msgid "Code %(code)s applied."
 msgstr "कोड %(code)s लागू भयो।"
 
-#: billing/views.py:140
+#: billing/views.py:142
 #, python-format
 msgid "Done — code %(code)s covered the full price."
 msgstr "सम्पन्न — कोड %(code)s ले पूरा मूल्य बेहोर्‍यो।"
 
-#: billing/views.py:219
+#: billing/views.py:216
 #, python-format
 msgid ""
 "Subscribe to %(site)s: every subscriber article, monthly or yearly, paid "
@@ -587,34 +588,34 @@ msgstr ""
 "%(site)s को सदस्यता लिनुहोस्: सदस्यका लागि सबै लेख, मासिक वा वार्षिक, Fonepay मार्फत "
 "भुक्तानी। स्वतः नवीकरण हुँदैन — %(days)s दिनभित्र रद्द गरे पूरै रकम फिर्ता।"
 
-#: billing/views.py:258
+#: billing/views.py:255
 #, python-format
 msgid ""
 "Institutional plans are set up with your organization — email %(email)s."
 msgstr "संस्थागत योजना तपाईंको संस्थासँग मिलेर मिलाइन्छ — %(email)s मा इमेल गर्नुहोस्।"
 
-#: billing/views.py:276
+#: billing/views.py:273
 #, python-format
 msgid "Subscribed to \"%(plan)s\" — active until %(date)s."
 msgstr "\"%(plan)s\" को सदस्यता लिइयो — %(date)s सम्म सक्रिय।"
 
-#: billing/views.py:309
+#: billing/views.py:306
 #, python-format
 msgid "Purchased \"%(title)s\"."
 msgstr "\"%(title)s\" किनियो।"
 
-#: billing/views.py:327
+#: billing/views.py:323
 msgid ""
 "We couldn’t start the payment with Fonepay right now. Please try again in a "
 "moment."
 msgstr "अहिले Fonepay मार्फत भुक्तानी सुरु गर्न सकिएन। केही बेरपछि फेरि प्रयास गर्नुहोस्।"
 
-#: billing/views.py:394
+#: billing/views.py:390
 #, python-format
 msgid "Cancelled. Your refund of %(amount)s is on its way — we’ve emailed you."
 msgstr "रद्द गरियो। तपाईंको %(amount)s फिर्ता हुँदै छ — हामीले इमेल पठाएका छौँ।"
 
-#: billing/views.py:425
+#: billing/views.py:421
 #, python-format
 msgid "Payment received — %(item)s."
 msgstr "भुक्तानी प्राप्त भयो — %(item)s।"
@@ -1057,7 +1058,7 @@ msgstr ""
 msgid "About"
 msgstr "बारेमा"
 
-#: editorial_board/views.py:254 templates/base.html:302 templates/base.html:633
+#: editorial_board/views.py:254 templates/base.html:302 templates/base.html:644
 msgid "Editorial Board"
 msgstr "सम्पादकीय बोर्ड"
 
@@ -1147,7 +1148,7 @@ msgstr "शब्द नेपाली, अंग्रेजी वा दु�
 msgid "Write a definition in Nepali, English or both."
 msgstr "परिभाषा नेपाली, अंग्रेजी वा दुवैमा लेख्नुहोस्।"
 
-#: library/views.py:68 library/views.py:97 templates/base.html:624
+#: library/views.py:68 library/views.py:97 templates/base.html:635
 #: templates/library/resource_list.html:9
 msgid "Health Library"
 msgstr "स्वास्थ्य पुस्तकालय"
@@ -1162,7 +1163,7 @@ msgstr ""
 "नेपालको स्वास्थ्यसम्बन्धी शोधपत्र, नीति दस्तावेज, सरकारी प्रतिवेदन, निर्देशिका, तालिम "
 "सामग्री र तथ्याङ्क, %(site)s द्वारा सङ्कलित। निःशुल्क पढ्न र डाउनलोड गर्न सकिन्छ।"
 
-#: library/views.py:142 library/views.py:168 templates/base.html:625
+#: library/views.py:142 library/views.py:168 templates/base.html:636
 #: templates/library/glossary_list.html:9
 msgid "Health Glossary"
 msgstr "स्वास्थ्य शब्दावली"
@@ -1208,7 +1209,9 @@ msgstr "कसरी रद्द गर्ने, र सदस्यता, �
 msgid ""
 "Which cookies Ajna Health Lens uses, what each one is for, how long it "
 "lasts, and how to change your choice."
-msgstr "अज्ना हेल्थ लेन्सले कुन कुकी प्रयोग गर्छ, प्रत्येक केका लागि हो, कति समय रहन्छ, र आफ्नो छनोट कसरी बदल्ने।"
+msgstr ""
+"अज्ना हेल्थ लेन्सले कुन कुकी प्रयोग गर्छ, प्रत्येक केका लागि हो, कति समय रहन्छ, र आफ्नो छनोट "
+"कसरी बदल्ने।"
 
 #: pages/views.py:25
 msgid ""
@@ -1599,7 +1602,7 @@ msgstr "लिंक प्रतिलिपि गर्नुहोस्"
 msgid "Copy short link"
 msgstr "छोटो लिंक प्रतिलिपि गर्नुहोस्"
 
-#: templates/articles/article_detail.html:105 templates/base.html:495
+#: templates/articles/article_detail.html:105 templates/base.html:506
 msgid "BREAKING"
 msgstr "ताजा खबर"
 
@@ -1677,7 +1680,7 @@ msgstr "सुन्न सदस्यता लिनुहोस्"
 
 #: templates/articles/article_detail.html:272
 #: templates/articles/includes/hashtags.html:2
-#: templates/articles/topic_list.html:9 templates/base.html:623
+#: templates/articles/topic_list.html:9 templates/base.html:634
 #: templates/home.html:65
 msgid "Topics"
 msgstr "विषयहरू"
@@ -1882,6 +1885,7 @@ msgstr ""
 "हो भनी पुष्टि गर्नुहोस् र यो तुरुन्तै पढ्नुहोस्।"
 
 #: templates/articles/article_detail.html:480 templates/billing/account.html:69
+#: templates/users/privacy.html:83
 msgid "EMAIL ME A CONFIRMATION LINK"
 msgstr "पुष्टि लिङ्क इमेल गर्नुहोस्"
 
@@ -2147,8 +2151,8 @@ msgstr "सम्पादक मण्डल"
 msgid "WEBSITE"
 msgstr "वेबसाइट"
 
-#: templates/articles/author_detail.html:47 templates/base.html:456
-#: templates/base.html:632 templates/editorial_board/public_page.html:9
+#: templates/articles/author_detail.html:47 templates/base.html:467
+#: templates/base.html:643 templates/editorial_board/public_page.html:9
 #: templates/training/course_detail.html:94
 msgid "ABOUT"
 msgstr "बारेमा"
@@ -2194,7 +2198,7 @@ msgstr ""
 "हाम्रो कुनै गल्ती देख्नुभयो? लेखमा रहेको “रिपोर्ट गर्नुहोस्” लिंक प्रयोग गर्नुहोस्, वा यसमा "
 "लेख्नुहोस्:"
 
-#: templates/articles/fact_check_list.html:9
+#: templates/articles/fact_check_list.html:9 templates/home.html:438
 msgid ""
 "Health claims spreading in Nepal, checked against the evidence: what is "
 "true, what is false, and why."
@@ -2229,15 +2233,16 @@ msgstr "यो निष्कर्ष भएको तथ्य जाँच �
 msgid "No fact checks published yet."
 msgstr "अझै कुनै तथ्य जाँच प्रकाशित भएको छैन।"
 
-#: templates/articles/fact_check_list.html:48
+#: templates/articles/fact_check_list.html:52 templates/home.html:436
 msgid "Seen a health claim you're not sure about?"
 msgstr "कुनै स्वास्थ्य दाबीबारे शंका लाग्यो?"
 
-#: templates/articles/fact_check_list.html:49
-msgid "Send it to us"
-msgstr "हामीलाई पठाउनुहोस्"
+#: templates/articles/fact_check_list.html:54 templates/home.html:440
+#: templates/pitches/claim_form.html:3 templates/pitches/claim_form.html:16
+msgid "Send a claim to check"
+msgstr "जाँचका लागि दाबी पठाउनुहोस्"
 
-#: templates/articles/fact_check_list.html:50
+#: templates/articles/fact_check_list.html:57
 #: templates/articles/includes/fact_check_box.html:20
 #: templates/pitches/claim_form.html:28
 msgid "How we rate claims"
@@ -2438,7 +2443,7 @@ msgid "Search and filter articles"
 msgstr "लेख खोज्नुहोस् र छान्नुहोस्"
 
 #: templates/articles/search_results.html:14 templates/base.html:324
-#: templates/base.html:449
+#: templates/base.html:457
 msgid "Search articles"
 msgstr "लेख खोज्नुहोस्"
 
@@ -2624,15 +2629,15 @@ msgstr "पछिल्लो अंक"
 msgid "Menu"
 msgstr "मेनु"
 
-#: templates/base.html:323 templates/base.html:448
+#: templates/base.html:323 templates/base.html:456
 msgid "Site search"
 msgstr "साइट खोज"
 
-#: templates/base.html:324 templates/base.html:449
+#: templates/base.html:324 templates/base.html:457
 msgid "Search…"
 msgstr "खोज्नुहोस्…"
 
-#: templates/base.html:346 templates/base.html:480
+#: templates/base.html:346 templates/base.html:491
 #: templates/library/resource_detail.html:77
 msgid "Language"
 msgstr "भाषा"
@@ -2641,15 +2646,15 @@ msgstr "भाषा"
 msgid "Account menu"
 msgstr "खाता मेनु"
 
-#: templates/base.html:383 templates/base.html:464
+#: templates/base.html:383 templates/base.html:475
 msgid "Dashboard"
 msgstr "ड्यासबोर्ड"
 
-#: templates/base.html:393 templates/base.html:403 templates/base.html:468
+#: templates/base.html:393 templates/base.html:403 templates/base.html:479
 msgid "Profile"
 msgstr "प्रोफाइल"
 
-#: templates/base.html:398 templates/base.html:471
+#: templates/base.html:398 templates/base.html:482
 #: templates/users/two_step_verify.html:21
 msgid "Log out"
 msgstr "लग आउट"
@@ -2666,117 +2671,117 @@ msgstr "दर्ता"
 msgid "Main"
 msgstr "मुख्य"
 
-#: templates/base.html:428 templates/base.html:453
+#: templates/base.html:428 templates/base.html:461
 #: templates/sections/section_detail.html:18
 msgid "HOME"
 msgstr "गृहपृष्ठ"
 
-#: templates/base.html:452
+#: templates/base.html:460
 msgid "Main menu"
 msgstr "मुख्य मेनु"
 
-#: templates/base.html:455
+#: templates/base.html:466
 msgid "ARTICLES"
 msgstr "लेखहरू"
 
-#: templates/base.html:457 templates/users/includes/account_side.html:37
+#: templates/base.html:468 templates/users/includes/account_side.html:37
 msgid "PITCH A STORY"
 msgstr "कथा प्रस्ताव गर्नुहोस्"
 
-#: templates/base.html:474
+#: templates/base.html:485
 msgid "Login"
 msgstr "लग इन"
 
-#: templates/base.html:475 templates/base.html:635
+#: templates/base.html:486 templates/base.html:646
 msgid "Register"
 msgstr "दर्ता गर्नुहोस्"
 
-#: templates/base.html:492
+#: templates/base.html:503
 msgid "Breaking news"
 msgstr "ताजा समाचार"
 
-#: templates/base.html:502
+#: templates/base.html:513
 msgid "Dismiss"
 msgstr "बन्द गर्नुहोस्"
 
-#: templates/base.html:583 templates/newsletter/confirmed.html:8
+#: templates/base.html:594 templates/newsletter/confirmed.html:8
 #: templates/newsletter/unsubscribed.html:4
 #: templates/newsletter/unsubscribed.html:8 templates/users/privacy.html:24
 msgid "Newsletter"
 msgstr "न्युजलेटर"
 
-#: templates/base.html:584
+#: templates/base.html:595
 msgid "Free — the latest articles and news, straight to your inbox."
 msgstr "निःशुल्क — ताजा लेख र समाचार, सिधै तपाईंको इमेलमा।"
 
-#: templates/base.html:587
+#: templates/base.html:598
 msgid "You’re subscribed — thank you."
 msgstr "तपाईं न्यूजलेटरमा जोडिनुभएको छ — धन्यवाद।"
 
-#: templates/base.html:594
+#: templates/base.html:605
 msgid "Your email address"
 msgstr "तपाईंको इमेल ठेगाना"
 
-#: templates/base.html:599
+#: templates/base.html:610
 msgid "SIGN UP FREE"
 msgstr "निःशुल्क पाउनुहोस्"
 
-#: templates/base.html:612
+#: templates/base.html:623
 msgid "SECTIONS"
 msgstr "विभागहरू"
 
-#: templates/base.html:613
+#: templates/base.html:624
 msgid "Home"
 msgstr "गृहपृष्ठ"
 
-#: templates/base.html:617 templates/billing/plan_browse.html:5
+#: templates/base.html:628 templates/billing/plan_browse.html:5
 #: templates/billing/plan_detail.html:5
 #: templates/includes/mobile_subscribe_bar.html:2
 msgid "Subscribe"
 msgstr "सदस्यता लिनुहोस्"
 
-#: templates/base.html:620
+#: templates/base.html:631
 msgid "EXPLORE"
 msgstr "थप हेर्नुहोस्"
 
-#: templates/base.html:621
+#: templates/base.html:632
 msgid "Issue Archive"
 msgstr "अंक अभिलेख"
 
-#: templates/base.html:622
+#: templates/base.html:633
 msgid "Article Archive"
 msgstr "लेख अभिलेख"
 
-#: templates/base.html:627
+#: templates/base.html:638
 msgid "Student research"
 msgstr "विद्यार्थी अनुसन्धान"
 
-#: templates/base.html:628
+#: templates/base.html:639
 msgid "Research"
 msgstr "अनुसन्धान"
 
-#: templates/base.html:629
+#: templates/base.html:640
 msgid "Editorial Policy"
 msgstr "सम्पादकीय नीति"
 
-#: templates/base.html:634 templates/training/course_detail.html:97
+#: templates/base.html:645 templates/training/course_detail.html:97
 msgid "FAQ"
 msgstr "बारम्बार सोधिने प्रश्न"
 
-#: templates/base.html:640
+#: templates/base.html:651
 msgid "Cookie settings"
 msgstr "कुकी सेटिङ"
 
-#: templates/base.html:641 templates/users/privacy.html:4
+#: templates/base.html:652 templates/users/privacy.html:4
 #: templates/users/privacy.html:11
 msgid "Privacy & your data"
 msgstr "गोपनीयता र तपाईंको डाटा"
 
-#: templates/base.html:646
+#: templates/base.html:657
 msgid "All rights reserved."
 msgstr "सर्वाधिकार सुरक्षित।"
 
-#: templates/base.html:651
+#: templates/base.html:662
 #, python-format
 msgid "Dept. of Information and Broadcasting reg. no. %(number)s"
 msgstr "सूचना तथा प्रसारण विभाग दर्ता नं. %(number)s"
@@ -4035,15 +4040,15 @@ msgstr "हामीसँग सिक्नुहोस्"
 msgid "ALL COURSES →"
 msgstr "सबै कोर्सहरू →"
 
-#: templates/home.html:422
+#: templates/home.html:424
 msgid "Pitch a health story to our editors."
 msgstr "हाम्रा सम्पादकलाई स्वास्थ्य कथा प्रस्ताव गर्नुहोस्।"
 
-#: templates/home.html:424
+#: templates/home.html:426
 msgid "No account, no manuscript — just the idea."
 msgstr "खाता चाहिँदैन, पाण्डुलिपि चाहिँदैन — केवल विचार।"
 
-#: templates/home.html:428 templates/users/profile.html:203
+#: templates/home.html:430 templates/users/profile.html:203
 msgid "PITCH A STORY →"
 msgstr "कथा प्रस्ताव गर्नुहोस् →"
 
@@ -4057,7 +4062,10 @@ msgid ""
 "your permission, analyse our traffic. By clicking “Accept all cookies”, you "
 "agree to the storing of cookies on your device. You can customise your "
 "settings by clicking “Manage preferences”."
-msgstr "साइट चलाउन, तपाईंका प्राथमिकता सम्झन, र तपाईंको अनुमतिमा साइटको प्रयोग विश्लेषण गर्न हामी कुकी प्रयोग गर्छौँ। “सबै कुकी स्वीकार गर्नुहोस्” थिच्दा तपाईं आफ्नो उपकरणमा कुकी राख्न सहमत हुनुहुन्छ। “प्राथमिकता मिलाउनुहोस्” थिचेर आफ्नो सेटिङ बदल्न सक्नुहुन्छ।"
+msgstr ""
+"साइट चलाउन, तपाईंका प्राथमिकता सम्झन, र तपाईंको अनुमतिमा साइटको प्रयोग विश्लेषण गर्न "
+"हामी कुकी प्रयोग गर्छौँ। “सबै कुकी स्वीकार गर्नुहोस्” थिच्दा तपाईं आफ्नो उपकरणमा कुकी राख्न "
+"सहमत हुनुहुन्छ। “प्राथमिकता मिलाउनुहोस्” थिचेर आफ्नो सेटिङ बदल्न सक्नुहुन्छ।"
 
 #: templates/includes/cookie_consent.html:23
 #, python-format
@@ -4066,70 +4074,83 @@ msgid ""
 "class=\"underline hover:text-accent\">Cookie Policy</a> and <a "
 "href=\"%(privacy_url)s\" class=\"underline hover:text-accent\">Privacy "
 "Policy</a>."
-msgstr "थप जानकारीका लागि हाम्रो <a href=\"%(cookie_url)s\" class=\"underline hover:text-accent\">कुकी नीति</a> र <a href=\"%(privacy_url)s\" class=\"underline hover:text-accent\">गोपनीयता नीति</a> हेर्नुहोस्।"
+msgstr ""
+"थप जानकारीका लागि हाम्रो <a href=\"%(cookie_url)s\" class=\"underline "
+"hover:text-accent\">कुकी नीति</a> र <a href=\"%(privacy_url)s\" "
+"class=\"underline hover:text-accent\">गोपनीयता नीति</a> हेर्नुहोस्।"
 
 #: templates/includes/cookie_consent.html:24
 #, python-format
 msgid ""
 "For more information, please review our <a href=\"%(cookie_url)s\" "
 "class=\"underline hover:text-accent\">Cookie Policy</a>."
-msgstr "थप जानकारीका लागि हाम्रो <a href=\"%(cookie_url)s\" class=\"underline hover:text-accent\">कुकी नीति</a> हेर्नुहोस्।"
+msgstr ""
+"थप जानकारीका लागि हाम्रो <a href=\"%(cookie_url)s\" class=\"underline "
+"hover:text-accent\">कुकी नीति</a> हेर्नुहोस्।"
 
 #: templates/includes/cookie_consent.html:25
 #, python-format
 msgid ""
 "For more information, please review our <a href=\"%(privacy_url)s\" "
 "class=\"underline hover:text-accent\">Privacy Policy</a>."
-msgstr "थप जानकारीका लागि हाम्रो <a href=\"%(privacy_url)s\" class=\"underline hover:text-accent\">गोपनीयता नीति</a> हेर्नुहोस्।"
-
-#: templates/includes/cookie_consent.html:28
-#: templates/includes/cookie_consent.html:56
-msgid "ACCEPT ALL COOKIES"
-msgstr "सबै कुकी स्वीकार गर्नुहोस्"
+msgstr ""
+"थप जानकारीका लागि हाम्रो <a href=\"%(privacy_url)s\" class=\"underline "
+"hover:text-accent\">गोपनीयता नीति</a> हेर्नुहोस्।"
 
 #: templates/includes/cookie_consent.html:29
-msgid "MANAGE PREFERENCES"
-msgstr "प्राथमिकता मिलाउनुहोस्"
-
-#: templates/includes/cookie_consent.html:30
 msgid "Only essential"
 msgstr "आवश्यक मात्र"
 
-#: templates/includes/cookie_consent.html:36
+#: templates/includes/cookie_consent.html:30
+#: templates/includes/cookie_consent.html:58
+msgid "ACCEPT ALL COOKIES"
+msgstr "सबै कुकी स्वीकार गर्नुहोस्"
+
+#: templates/includes/cookie_consent.html:32
+msgid "MANAGE PREFERENCES"
+msgstr "प्राथमिकता मिलाउनुहोस्"
+
+#: templates/includes/cookie_consent.html:38
 msgid ""
 "Choose which cookies we may use. You can change this at any time from "
 "“Cookie settings” at the bottom of every page."
-msgstr "हामीले कुन कुकी प्रयोग गर्न पाउने हो, छान्नुहोस्। हरेक पृष्ठको तल रहेको “कुकी सेटिङ” बाट जुनसुकै बेला बदल्न सक्नुहुन्छ।"
+msgstr ""
+"हामीले कुन कुकी प्रयोग गर्न पाउने हो, छान्नुहोस्। हरेक पृष्ठको तल रहेको “कुकी सेटिङ” बाट "
+"जुनसुकै बेला बदल्न सक्नुहुन्छ।"
 
-#: templates/includes/cookie_consent.html:40
+#: templates/includes/cookie_consent.html:42
 msgid "Essential"
 msgstr "आवश्यक"
 
-#: templates/includes/cookie_consent.html:41
+#: templates/includes/cookie_consent.html:43
 msgid ""
 "Keep you signed in, protect forms, remember your language and this choice, "
 "and count free articles. The site doesn’t work without them."
-msgstr "तपाईंलाई लग इन राख्छ, फारम सुरक्षित राख्छ, तपाईंको भाषा र यो छनोट सम्झन्छ, र निःशुल्क लेख गन्छ। यिनबिना साइट चल्दैन।"
+msgstr ""
+"तपाईंलाई लग इन राख्छ, फारम सुरक्षित राख्छ, तपाईंको भाषा र यो छनोट सम्झन्छ, र निःशुल्क "
+"लेख गन्छ। यिनबिना साइट चल्दैन।"
 
-#: templates/includes/cookie_consent.html:43
+#: templates/includes/cookie_consent.html:45
 msgid "ALWAYS ON"
 msgstr "सधैँ खुला"
 
-#: templates/includes/cookie_consent.html:47
+#: templates/includes/cookie_consent.html:49
 msgid "Analytics"
 msgstr "विश्लेषण"
 
-#: templates/includes/cookie_consent.html:48
+#: templates/includes/cookie_consent.html:50
 msgid ""
 "Google Analytics counts visits and the pages people read, so we know what’s "
 "useful. Nothing is used for advertising."
-msgstr "Google Analytics ले भ्रमण र मानिसहरूले पढेका पृष्ठ गन्छ, जसले के उपयोगी छ भनेर हामीलाई थाहा हुन्छ। विज्ञापनका लागि केही प्रयोग गरिँदैन।"
+msgstr ""
+"Google Analytics ले भ्रमण र मानिसहरूले पढेका पृष्ठ गन्छ, जसले के उपयोगी छ भनेर हामीलाई "
+"थाहा हुन्छ। विज्ञापनका लागि केही प्रयोग गरिँदैन।"
 
-#: templates/includes/cookie_consent.html:55
+#: templates/includes/cookie_consent.html:57
 msgid "SAVE PREFERENCES"
 msgstr "प्राथमिकता सुरक्षित गर्नुहोस्"
 
-#: templates/includes/cookie_consent.html:57
+#: templates/includes/cookie_consent.html:59
 msgid "Cookie Policy"
 msgstr "कुकी नीति"
 
@@ -4461,10 +4482,6 @@ msgstr "मस्यौदा — प्रकाशित नभएसम्म
 #, python-format
 msgid "Last updated %(date)s"
 msgstr "पछिल्लो अद्यावधिक %(date)s"
-
-#: templates/pitches/claim_form.html:3 templates/pitches/claim_form.html:16
-msgid "Send a claim to check"
-msgstr "जाँचका लागि दाबी पठाउनुहोस्"
 
 #: templates/pitches/claim_form.html:17
 msgid ""
@@ -5344,11 +5361,24 @@ msgstr ""
 msgid "DOWNLOAD MY DATA"
 msgstr "मेरो डाटा डाउनलोड गर्नुहोस्"
 
-#: templates/users/privacy.html:81
+#: templates/users/privacy.html:79
+#, python-format
+msgid ""
+"Confirm that <strong>%(email)s</strong> is your address first. Until you do, "
+"your download and account deletion leave out anything you sent us while "
+"signed out — newsletter signups, comments, reports and pitches — because "
+"anyone could sign up with an address that isn’t theirs."
+msgstr ""
+"पहिले <strong>%(email)s</strong> तपाईंकै ठेगाना हो भनी पुष्टि गर्नुहोस्। "
+"पुष्टि नगरेसम्म, तपाईंको डेटा डाउनलोड र खाता मेटाइमा साइन इन नगरी पठाएका "
+"कुराहरू — न्युजलेटर साइनअप, टिप्पणी, रिपोर्ट र पिच — समावेश हुँदैनन्, किनकि "
+"जो कोहीले अर्काको ठेगानाबाट खाता खोल्न सक्छ।"
+
+#: templates/users/privacy.html:91
 msgid "COOKIES"
 msgstr "कुकीहरू"
 
-#: templates/users/privacy.html:83
+#: templates/users/privacy.html:93
 msgid ""
 "We only use analytics cookies if you allow them. You can change your choice "
 "at any time."
@@ -5356,15 +5386,15 @@ msgstr ""
 "तपाईंले अनुमति दिनुभयो भने मात्र हामी एनालिटिक्स कुकी प्रयोग गर्छौं। जुनसुकै बेला निर्णय "
 "बदल्न सक्नुहुन्छ।"
 
-#: templates/users/privacy.html:84
+#: templates/users/privacy.html:94
 msgid "COOKIE SETTINGS"
 msgstr "कुकी सेटिङ"
 
-#: templates/users/privacy.html:90
+#: templates/users/privacy.html:100
 msgid "DELETE YOUR ACCOUNT"
 msgstr "खाता मेटाउनुहोस्"
 
-#: templates/users/privacy.html:93
+#: templates/users/privacy.html:103
 msgid ""
 "This permanently deletes your account and personal data: profile, saved "
 "articles, follows, newsletter subscription and sign-in history. Any active "
@@ -5374,7 +5404,7 @@ msgstr ""
 "न्युजलेटर सदस्यता र साइन-इन इतिहास — स्थायी रूपमा मेटाउँछ। सक्रिय सदस्यता फिर्ता बिना "
 "सकिन्छ। यो फर्काउन सकिँदैन।"
 
-#: templates/users/privacy.html:94
+#: templates/users/privacy.html:104
 msgid ""
 "We keep receipts for payments you made, because tax law requires it, and "
 "anything already published stays up with your name removed."
@@ -5382,31 +5412,39 @@ msgstr ""
 "कर कानुनले माग्ने भएकाले भुक्तानीका रसिद राखिन्छन्, र पहिले नै प्रकाशित भएका कुरा तपाईंको "
 "नाम हटाएर रहन्छन्।"
 
-#: templates/users/privacy.html:96
+#: templates/users/privacy.html:105
+msgid "Confirm your email address first"
+msgstr "पहिले आफ्नो इमेल ठेगाना पुष्टि गर्नुहोस्"
+
+#: templates/users/privacy.html:105
+msgid "to also remove what you sent us while signed out."
+msgstr "ताकि साइन इन नगरी पठाएका कुराहरू पनि हटून्।"
+
+#: templates/users/privacy.html:107
 msgid "Delete your account permanently? This can’t be undone."
 msgstr "खाता स्थायी रूपमा मेटाउने? यो फर्काउन सकिँदैन।"
 
-#: templates/users/privacy.html:99
+#: templates/users/privacy.html:110
 msgid "Your password"
 msgstr "तपाईंको पासवर्ड"
 
-#: templates/users/privacy.html:102
+#: templates/users/privacy.html:113
 msgid "Type your email address to confirm"
 msgstr "पुष्टि गर्न आफ्नो इमेल ठेगाना लेख्नुहोस्"
 
-#: templates/users/privacy.html:105
+#: templates/users/privacy.html:116
 msgid "Also remove my comments (otherwise they stay, shown as “Deleted user”)."
 msgstr "मेरा टिप्पणीहरू पनि हटाउनुहोस् (नत्र “मेटाइएको प्रयोगकर्ता” भनेर रहन्छन्)।"
 
-#: templates/users/privacy.html:106
+#: templates/users/privacy.html:117
 msgid "I understand this is permanent."
 msgstr "यो स्थायी हो भन्ने मैले बुझें।"
 
-#: templates/users/privacy.html:107
+#: templates/users/privacy.html:118
 msgid "DELETE MY ACCOUNT"
 msgstr "मेरो खाता मेटाउनुहोस्"
 
-#: templates/users/privacy.html:110
+#: templates/users/privacy.html:121
 #, python-format
 msgid ""
 "Staff accounts can’t be deleted from here. Ask an Admin, or write to "
@@ -5414,7 +5452,7 @@ msgid ""
 msgstr ""
 "कर्मचारी खाता यहाँबाट मेटाउन मिल्दैन। एडमिनलाई सोध्नुहोस्, वा %(email)s मा लेख्नुहोस्।"
 
-#: templates/users/privacy.html:115
+#: templates/users/privacy.html:126
 #, python-format
 msgid ""
 "Anything else — correcting your data, or a question about how we use it? "
@@ -5821,15 +5859,15 @@ msgstr "रकम फिर्ता भएको"
 msgid "Professional training programs offered by %(site)s."
 msgstr "%(site)s ले सञ्चालन गर्ने व्यावसायिक तालिम कार्यक्रम।"
 
-#: training/views.py:150
+#: training/views.py:148
 msgid "You're already enrolled in this course."
 msgstr "तपाईं यो कोर्समा पहिले नै भर्ना हुनुहुन्छ।"
 
-#: training/views.py:156 training/views.py:185
+#: training/views.py:154 training/views.py:182
 msgid "This course is full."
 msgstr "यो कोर्स भरिइसकेको छ।"
 
-#: training/views.py:175 training/views.py:192
+#: training/views.py:173 training/views.py:189
 #, python-format
 msgid "Enrolled in \"%(title)s\"."
 msgstr "\"%(title)s\" मा भर्ना भइयो।"
@@ -5922,11 +5960,11 @@ msgstr "विचाराधीन"
 msgid "Approved"
 msgstr "स्वीकृत"
 
-#: users/privacy.py:254
+#: users/privacy.py:280
 msgid "the weekly digest of topics you follow"
 msgstr "तपाईंले पछ्याएका विषयहरूको साप्ताहिक सारांश"
 
-#: users/privacy.py:255
+#: users/privacy.py:281
 msgid "subscription renewal reminders"
 msgstr "सदस्यता नवीकरण सम्झना"
 
@@ -6029,6 +6067,9 @@ msgstr "तपाईंले यो घण्टा धेरै पटक ड�
 msgid ""
 "Your account was not deleted: confirm with your password and tick the box."
 msgstr "खाता मेटाइएन: पासवर्डले पुष्टि गरी बाकसमा चिन्ह लगाउनुहोस्।"
+
+#~ msgid "Send it to us"
+#~ msgstr "हामीलाई पठाउनुहोस्"
 
 #~ msgid ""
 #~ "We use essential cookies to keep you signed in and the site working. With "

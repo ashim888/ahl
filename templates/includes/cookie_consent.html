@@ -24,10 +24,12 @@ cookie-policy) lists each cookie; keep it in step with this file.
                 {% elif cookie_page %}{% blocktrans with cookie_url=cookie_page.get_absolute_url %}For more information, please review our <a href="{{ cookie_url }}" class="underline hover:text-accent">Cookie Policy</a>.{% endblocktrans %}
                 {% elif privacy_page %}{% blocktrans with privacy_url=privacy_page.get_absolute_url %}For more information, please review our <a href="{{ privacy_url }}" class="underline hover:text-accent">Privacy Policy</a>.{% endblocktrans %}{% endif %}
             </p>
-            <div class="mt-3 sm:mt-4 flex flex-wrap gap-2 sm:gap-3">
+            {# Accepting and refusing weigh the same: two equal buttons. Details are the quieter link. #}
+            <div class="mt-3 sm:mt-4 flex flex-wrap items-center gap-2 sm:gap-3">
+                {% trans "Only essential" as essential_label %}
                 <button type="button" data-cookie-choice="analytics" class="font-mono-editorial text-xs tracking-widest bg-foreground text-primary-foreground px-5 py-3.5 hover:bg-accent">{% trans "ACCEPT ALL COOKIES" %}</button>
-                <button type="button" data-cookie-manage class="font-mono-editorial text-xs tracking-widest border border-foreground px-5 py-3.5 hover:border-accent hover:text-accent">{% trans "MANAGE PREFERENCES" %}</button>
-                <button type="button" data-cookie-choice="essential" class="font-mono-editorial text-xs tracking-widest px-3 py-3.5 text-muted-foreground underline underline-offset-4 hover:text-accent">{% trans "Only essential" %}</button>
+                <button type="button" data-cookie-choice="essential" class="font-mono-editorial text-xs tracking-widest bg-foreground text-primary-foreground px-5 py-3.5 hover:bg-accent">{{ essential_label|upper }}</button>
+                <button type="button" data-cookie-manage class="font-mono-editorial text-xs tracking-widest px-3 py-3.5 text-muted-foreground underline underline-offset-4 hover:text-accent">{% trans "MANAGE PREFERENCES" %}</button>
             </div>
         </div>
 

@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Case, Count, IntegerField, Q, Value, When
+from django.db.models import Case, Count, IntegerField, ProtectedError, Q, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
@@ -140,9 +140,7 @@ class CourseDetailView(DetailView):
 
 @login_required
 def course_checkout(request, pk):
-    """Self-serve enroll-and-pay. No real gateway is wired in yet
-    (billing.gateway.StubGateway always succeeds) — see ROADMAP.md Phase 7.
-    """
+    """Self-serve enroll-and-pay (billing.views._pay_with_quote)."""
     course = get_object_or_404(TrainingCourse, pk=pk, is_active=True)
     existing = Enrollment.objects.filter(user=request.user, course=course).first()
 
@@ -174,8 +172,7 @@ def course_checkout(request, pk):
         if isinstance(result, Payment):
             messages.success(request, _('Enrolled in "%(title)s".') % {'title': course.title})
             return redirect('training:course_detail', pk=pk)
-        if result is not None:
-            return result
+        return result
     elif request.method == 'POST' and course.price <= 0:
         # Free course: no payment, no receipt. The course row is locked and the
         # seats re-counted, so two readers clicking at once can't both take the last one.
@@ -301,8 +298,13 @@ class CourseDeleteView(DeleteView):
     success_url = reverse_lazy('training:manage_course_list')
 
     def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+        except ProtectedError:  # Payment.course: receipts keep what was paid for
+            messages.error(self.request, f'"{self.object.title}" has payments on record, so it can\'t be deleted. Untick "Active" to take it off the site instead.')
+            return redirect(self.success_url)
         messages.success(self.request, f'"{self.object.title}" deleted.')
-        return super().form_valid(form)
+        return response
 
 
 @role_required(*EDITORIAL_ROLES)

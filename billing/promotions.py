@@ -22,6 +22,7 @@ from django.utils.translation import gettext as _
 
 from .models import PromoCode, PromoRedemption, UserSubscription
 from .money import vat_breakdown
+from .services import last_day, record_purchase, start_subscription
 
 CENT = Decimal('0.01')
 SESSION_KEY = 'promo_code'
@@ -128,11 +129,18 @@ def record(code: PromoCode, user, *, item: str, discount, payment=None) -> Promo
     )
 
 
+def _lock_and_recheck(code: PromoCode, user) -> None:
+    """Call inside a transaction, before granting. Uses of one code queue up
+    on its row and the limits are counted again, so clicking twice (or many
+    people at once) can't use a code more often than it allows."""
+    check_common(PromoCode.objects.select_for_update().get(pk=code.pk), user)
+
+
 @transaction.atomic
 def grant_free(code: PromoCode, user, *, kind: str, description: str, discount, plan=None, article=None, course=None):
-    """A code that took the whole price off: grant the item, no payment."""
-    from .services import record_purchase, start_subscription
-
+    """A code that took the whole price off: grant the item, no payment.
+    Raises PromoError if the code was used up in the meantime."""
+    _lock_and_recheck(code, user)
     reference = f'PROMO-{code.code}'[:255]
     if kind == SUBSCRIPTION:
         start_subscription(user, plan, payment_reference=reference)
@@ -154,13 +162,13 @@ def redeem_trial(code: PromoCode, user) -> UserSubscription:
     """Start a free trial. Raises PromoError when it can't be used."""
     if not code.is_trial or not code.trial_plan_id:
         raise PromoError(_('This is a discount code — enter it at checkout when you subscribe.'))
-    check_common(code, user)
+    _lock_and_recheck(code, user)
     if has_ever_subscribed(user):
         raise PromoError(_('Free trials are for people who haven’t subscribed before.'))
     today = timezone.localdate()
     subscription = UserSubscription.objects.create(
         user=user, plan=code.trial_plan, status=UserSubscription.Status.ACTIVE, start_date=today,
-        end_date=today + datetime.timedelta(days=code.trial_days), payment_reference=f'TRIAL-{code.code}'[:255],
+        end_date=last_day(today, code.trial_days), payment_reference=f'TRIAL-{code.code}'[:255],
         is_trial=True,
     )
     record(code, user, item=f'{code.trial_days}-day trial — {code.trial_plan.name}', discount=Decimal('0'))

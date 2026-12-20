@@ -311,13 +311,35 @@ class PaymentSettlementTests(TestCase):
         self.assertEqual(enrollment.payment_status, Enrollment.PaymentStatus.PAID)
         self.assertEqual(enrollment.payment_reference, payment.reference)
 
-    def test_background_job_expires_day_old_payments_without_asking(self):
+    def test_background_job_asks_before_expiring_an_old_payment(self):
         old = self._payment()
-        Payment.objects.filter(pk=old.pk).update(created_at=timezone.now() - datetime.timedelta(days=2))
+        two_days_ago = timezone.now() - datetime.timedelta(days=2)
+        Payment.objects.filter(pk=old.pk).update(created_at=two_days_ago, expires_at=two_days_ago)
         with self._status(paymentStatus='pending') as status:
-            self.assertEqual(payments.verify_pending_payments(), 0)
-        status.assert_not_called()
-        self.assertEqual(Payment.objects.get(pk=old.pk).status, Payment.Status.EXPIRED)
+            self.assertEqual(payments.verify_pending_payments(), 1)
+        status.assert_called_once()  # Fonepay said it wasn't paid
+        old.refresh_from_db()
+        self.assertEqual((old.status, old.attention), (Payment.Status.EXPIRED, ''))
+
+    def test_paid_while_the_worker_was_off_for_days_still_gets_access(self):
+        paid = self._payment()
+        Payment.objects.filter(pk=paid.pk).update(
+            created_at=timezone.now() - datetime.timedelta(days=3), expires_at=timezone.now() - datetime.timedelta(days=3))
+        with self._status(paymentStatus='success', totalTransactionAmount=str(paid.amount)):
+            self.assertEqual(payments.verify_pending_payments(), 1)
+        paid.refresh_from_db()
+        self.assertEqual(paid.status, Payment.Status.SUCCESS)
+        self.assertTrue(UserSubscription.objects.filter(payment_reference=paid.reference).exists())
+
+    def test_never_answered_is_kept_for_a_week_then_flagged_for_staff(self):
+        payment = self._payment()
+        for days, status in ((3, Payment.Status.PENDING), (8, Payment.Status.EXPIRED)):
+            Payment.objects.filter(pk=payment.pk).update(created_at=timezone.now() - datetime.timedelta(days=days))
+            with patch('billing.fonepay.payment_status', side_effect=fonepay.FonepayError('down')):
+                payments.verify_pending_payments()
+            payment.refresh_from_db()
+            self.assertEqual(payment.status, status)
+        self.assertIn('Fonepay portal', payment.attention)
 
     def test_success_and_retry_urls_for_each_kind(self):
         subscription = self._payment()

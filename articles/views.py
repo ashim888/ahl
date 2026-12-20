@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.db import IntegrityError
-from django.db.models import Case, Count, F, Q, When, prefetch_related_objects
+from django.db.models import Case, Count, F, ProtectedError, Q, When, prefetch_related_objects
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -40,7 +40,7 @@ from users.decorators import role_required
 from users.models import User
 
 from . import bylines as byline_utils
-from .citations import linkify_citations, uncited_references_warning
+from .citations import linkify_citations, source_warnings
 from .content_ads import build_content_blocks
 from .content_templates import ARTICLE_TYPE_CONTENT_TEMPLATES
 from .toc import MIN_HEADINGS_FOR_TOC, extract_toc, summary_repeated_in_body
@@ -1351,6 +1351,8 @@ def article_quick_publish(request, slug):
         # pulls its future published_at back to the current time.
         article.status = Article.Status.PUBLISHED
         messages.success(request, f'"{article.title}" published.')
+        for warning in source_warnings(article):
+            messages.warning(request, f'"{article.title}": {warning}')
     article.save()
     record_revision(
         article, request.user,
@@ -1646,6 +1648,11 @@ class ArticleFormMixin:
         if action == 'ready':
             self._notify_publishers_ready()
         messages.success(self.request, f'"{self.object.title}" {self._message(previous_status, action, form)}.')
+        if action in ('publish', 'ready', 'schedule'):
+            # Not a block: the story can still go out, but the editor sees
+            # what stops a reader checking its sources (articles/citations.py).
+            for warning in source_warnings(self.object):
+                messages.warning(self.request, warning)
         return response
 
     def _message(self, previous_status, action, form):
@@ -1755,7 +1762,7 @@ class ArticleUpdateView(ArticleFormMixin, UpdateView):
         context['revision_count'] = self.object.revisions.count()
         # Shown beside the References field every time the article is open,
         # not just once after a save: older articles never saw it otherwise.
-        context['uncited_warning'] = uncited_references_warning(getattr(self, '_previous', None) or self.object)
+        context['source_warnings'] = source_warnings(getattr(self, '_previous', None) or self.object)
         return context
 
 
@@ -1790,8 +1797,13 @@ class ArticleDeleteView(DeleteView):
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+        except ProtectedError:  # Payment.article: receipts keep what was paid for
+            messages.error(self.request, f'"{self.object.title}" has payments on record, so it can\'t be deleted. Archive it instead.')
+            return redirect(self.success_url)
         messages.success(self.request, f'"{self.object.title}" deleted.')
-        return super().form_valid(form)
+        return response
 
 
 @role_required(*EDITORIAL_ROLES)

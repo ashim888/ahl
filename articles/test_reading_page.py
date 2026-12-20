@@ -11,7 +11,7 @@ from django.utils import timezone, translation
 
 from billing.money import format_money
 
-from .citations import uncited_references_warning
+from .citations import source_warnings, uncited_references_warning, unfindable_references_warning
 from .models import Article
 from .templatetags.news_time import dual_date
 from .tests import make_article
@@ -61,6 +61,52 @@ class UncitedReferencesWarningTests(TestCase):
 
     def test_brackets_in_code_samples_are_not_citations(self):
         self.assertIn('lists 3 sources', uncited_references_warning(self._article('<pre><code>rows[1]</code></pre>')))
+
+
+class UnfindableReferenceWarningTests(TestCase):
+    """A reference with no link, DOI or year gives a reader nothing to look
+    the source up by; the editor is told which ones."""
+
+    def _article(self, references):
+        return Article(title='Dengue', html_content='<p>Cases doubled.[1]</p>', references=references)
+
+    def test_link_doi_or_year_is_enough(self):
+        references = 'https://who.int/dengue\nThapa B. doi 10.1000/xyz123\nSmith J. Lancet. 2024.\nनेपाल स्वास्थ्य सर्वेक्षण २०८१'
+        self.assertEqual(unfindable_references_warning(self._article(references)), '')
+
+    def test_names_the_references_readers_cannot_find(self):
+        warning = unfindable_references_warning(self._article('Smith J. 2024.\nMovember impact surveys\nWHO reports'))
+        self.assertIn('2 references have no link, DOI or year', warning)
+        self.assertIn('"Movember impact surveys"', warning)
+        self.assertNotIn('Smith', warning)
+
+    def test_both_warnings_together(self):
+        article = Article(title='Dengue', html_content='<p>No markers.</p>', references='WHO reports')
+        self.assertEqual(len(source_warnings(article)), 2)
+
+
+class PublishSourceWarningTests(TestCase):
+    """Publishing still works, but the editor sees what keeps readers from
+    checking the sources."""
+
+    def setUp(self):
+        from users.models import User
+        self.editor = User.objects.create_user(
+            email='eic@example.com', password='x', first_name='E', last_name='C', role=User.Role.EDITOR_IN_CHIEF,
+        )
+        self.client.force_login(self.editor)
+
+    def test_quick_publish_warns_but_publishes(self):
+        article = Article.objects.create(
+            title='Movember', slug='movember', status=Article.Status.DRAFT,
+            html_content='<p>Men die earlier.</p>', references='Movember impact surveys',
+        )
+        response = self.client.post(reverse('articles:manage_article_quick_publish', args=[article.slug]), follow=True)
+        article.refresh_from_db()
+        self.assertEqual(article.status, Article.Status.PUBLISHED)
+        shown = [str(m) for m in response.context['messages']]
+        self.assertTrue(any("doesn't cite any" in m for m in shown))
+        self.assertTrue(any('no link, DOI or year' in m for m in shown))
 
 
 class ArticlePageEvidenceTests(TestCase):
@@ -201,3 +247,21 @@ class LockedAndArchivedArticleTests(TestCase):
     def test_progress_bar_sits_above_the_sticky_header(self):
         self.assertContains(self._get(self._article('progress-bar')),
                             'id="reading-progress" class="fixed top-0 left-0 right-0 z-[60]')
+
+
+class FactCheckAccessTests(TestCase):
+    """Fact checks and the claim form are reachable from every page's menus
+    and the homepage, not only the footer."""
+
+    def test_menus_and_homepage_link_fact_checks_and_claims(self):
+        page = self.client.get(reverse('articles:home')).content.decode()
+        fact_checks = reverse('articles:fact_check_list')
+        header = page[page.index('id="site-header"'):page.index('<main id="main"')]
+        self.assertGreaterEqual(header.count(f'href="{fact_checks}"'), 2)  # desktop nav + phone menu
+        self.assertIn(f'href="{reverse("pitches:claim_create")}"', page)
+
+    def test_fact_check_page_leads_with_the_claim_form(self):
+        page = self.client.get(reverse('articles:fact_check_list'))
+        self.assertContains(page, 'id="send-claim-heading"')
+        self.assertContains(page, f'href="{reverse("pitches:claim_create")}"')
+

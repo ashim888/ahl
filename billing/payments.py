@@ -269,7 +269,7 @@ def verify_payment(payment: Payment) -> Payment:
             # Fonepay answered, well past the window, without a success: close
             # it. (The grace period covers a payment completed at the last
             # second.) Never close on a failed check: the reader may have paid
-            # while Fonepay was unreachable; the daily sweep closes it if not.
+            # while Fonepay was unreachable (see verify_pending_payments).
             # No email — an abandoned QR isn't news to the reader.
             locked.status = Payment.Status.EXPIRED
             locked.completed_at = timezone.now()
@@ -359,16 +359,25 @@ def refund_payment(payment: Payment, *, by, reason: str) -> Payment:
     return locked
 
 
+# A payment Fonepay still hasn't given an answer about after this long is closed, for staff to check.
+UNANSWERED_PAYMENT_DAYS = 7
+
+
 def verify_pending_payments() -> int:
     """Background safety net (every few minutes, qcluster): settles payments
-    whose reader closed the page after paying. Returns how many settled."""
+    whose reader closed the page after paying. Every pending payment is asked
+    about, however old: the worker may have been off for days, and the reader
+    may have paid. Returns how many settled."""
     settled = 0
-    cutoff = timezone.now() - datetime.timedelta(days=1)
-    for payment in Payment.objects.filter(status=Payment.Status.PENDING, created_at__gte=cutoff):
+    for payment in Payment.objects.filter(status=Payment.Status.PENDING):
         if verify_payment(payment).status != Payment.Status.PENDING:
             settled += 1
-    Payment.objects.filter(status=Payment.Status.PENDING, created_at__lt=cutoff).update(
+    # Still pending after that: Fonepay never answered. Don't ask forever, but never close it silently either.
+    Payment.objects.filter(
+        status=Payment.Status.PENDING, created_at__lt=timezone.now() - datetime.timedelta(days=UNANSWERED_PAYMENT_DAYS),
+    ).update(
         status=Payment.Status.EXPIRED, completed_at=timezone.now(),
+        attention='Fonepay never confirmed or refused this payment — check it in the Fonepay portal.',
     )
     return settled
 

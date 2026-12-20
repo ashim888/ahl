@@ -45,7 +45,6 @@ def export_user_data(user) -> dict:
         ArticleGift, ArticlePurchase, OrganizationMember, OrganizationRead, Payment, PromoRedemption, UserSubscription,
     )
     from newsletter.models import Subscriber
-    from pitches.models import StoryPitch
     from sections.models import SectionFollow
     from training.models import Enrollment
 
@@ -74,7 +73,7 @@ def export_user_data(user) -> dict:
         } if author else None,
         'newsletter': [
             {'email': s.email, 'status': s.get_status_display(), 'subscribed_at': _iso(s.subscribed_at)}
-            for s in (Subscriber.objects.filter(user=user) | Subscriber.objects.filter(email__iexact=user.email)).distinct()
+            for s in _mine(user, Subscriber.objects.all(), 'user', 'email')
         ],
         'subscriptions': [
             {'plan': s.plan.name, 'status': s.get_status_display(), 'start': _iso(s.start_date), 'end': _iso(s.end_date)}
@@ -123,7 +122,7 @@ def export_user_data(user) -> dict:
         'comments': [
             {'comment': c.comment, 'name_shown': c.user_name, 'posted_at': _iso(c.submit_date),
              'on': str(c.content_object) if c.content_object else None, 'removed': c.is_removed}
-            for c in (XtdComment.objects.filter(user=user) | XtdComment.objects.filter(user_email__iexact=user.email)).distinct()
+            for c in _mine(user, XtdComment.objects.all(), 'user', 'user_email')
         ],
         'reports_sent': [
             {'about': r.target_summary, 'reason': r.get_reason_display(), 'sent_at': _iso(r.created_at),
@@ -132,15 +131,34 @@ def export_user_data(user) -> dict:
         ],
         'story_pitches': [
             {'title': p.title, 'summary': p.summary, 'status': p.get_status_display(), 'sent_at': _iso(p.created_at)}
-            for p in StoryPitch.objects.filter(submitter=user)
+            for p in _pitches_by(user)
         ],
     }
 
 
+def _mine(user, queryset, user_field: str, email_field: str, *, email=None):
+    """Rows linked to this account, plus rows that only carry their email
+    address — those only once the address is confirmed, or anyone could sign
+    up with someone else's email and download or delete what they sent us.
+    `email` overrides the address (erase_user passes the old one)."""
+    rows = queryset.filter(**{user_field: user})
+    if user.email_confirmed_at:
+        rows = rows | queryset.filter(**{email_field + '__iexact': email or user.email})
+    return rows.distinct()
+
+
+def _pitches_by(user):
+    """Their pitches and claims, including ones sent while signed out from a confirmed address."""
+    from pitches.models import StoryPitch
+
+    return _mine(user, StoryPitch.objects.all(), 'submitter', 'submitter_email')
+
+
 def _reports_by(user):
+    """Reports they sent, including ones sent while signed out from a confirmed address."""
     from admin_custom.models import ContentReport
 
-    return (ContentReport.objects.filter(reporter=user) | ContentReport.objects.filter(reporter_email__iexact=user.email)).distinct()
+    return _mine(user, ContentReport.objects.all(), 'reporter', 'reporter_email')
 
 
 class ErasureRefused(Exception):
@@ -178,8 +196,11 @@ def erase_user(user, *, remove_comments: bool = False) -> None:
     OrganizationMember.objects.filter(user=user).delete()
     # Their reads stay in the organization's usage totals, without them.
     OrganizationRead.objects.filter(user=user).update(user=None)
+    # Rows found only by address count only if the address was confirmed (see _mine).
+    confirmed = bool(user.email_confirmed_at)
     Subscriber.objects.filter(user=user).delete()
-    Subscriber.objects.filter(email__iexact=old_email).delete()
+    if confirmed:
+        Subscriber.objects.filter(email__iexact=old_email).delete()
     StoryPitch.objects.filter(submitter=user).exclude(
         status__in=(StoryPitch.Status.ACCEPTED, StoryPitch.Status.PUBLISHED),
     ).delete()
@@ -189,14 +210,18 @@ def erase_user(user, *, remove_comments: bool = False) -> None:
     )
 
     # Published / editorial record: keep, without the person's details.
+    # Pitches and claims sent while signed out are found by address, like comments below.
     StoryPitch.objects.filter(submitter=user).update(submitter_name=ERASED_NAME, submitter_email='')
+    if confirmed:
+        StoryPitch.objects.filter(submitter__isnull=True, submitter_email__iexact=old_email).update(
+            submitter_name=ERASED_NAME, submitter_email='',
+        )
     for author in Author.objects.filter(user=user):
         author.user = None
         if author.email and author.email.lower() == old_email.lower():
             author.email = ''
         author.save(update_fields=['user', 'email'])
-    comments = XtdComment.objects.filter(user=user) | XtdComment.objects.filter(user_email__iexact=old_email)
-    comment_ids = list(comments.values_list('pk', flat=True))
+    comment_ids = list(_mine(user, XtdComment.objects.all(), 'user', 'user_email', email=old_email).values_list('pk', flat=True))
     XtdComment.objects.filter(pk__in=comment_ids).order_by().update(
         user=None, user_name=ERASED_NAME, user_email='', user_url='', ip_address=None, followup=False,
         **({'is_removed': True} if remove_comments else {}),
@@ -206,7 +231,8 @@ def erase_user(user, *, remove_comments: bool = False) -> None:
     from admin_custom.models import ContentReport
 
     ContentReport.objects.filter(reporter=user).update(reporter=None, reporter_name='', reporter_email='')
-    ContentReport.objects.filter(reporter_email__iexact=old_email).update(reporter_name='', reporter_email='')
+    if confirmed:
+        ContentReport.objects.filter(reporter_email__iexact=old_email).update(reporter_name='', reporter_email='')
 
     # Security logs keyed on the email address.
     try:

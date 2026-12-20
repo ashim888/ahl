@@ -362,6 +362,8 @@ class StubPaymentDeployCheckTests(TestCase):
     def test_stub_with_debug_off_is_a_deploy_error(self):
         with override_settings(DEBUG=False, PAYMENT_GATEWAY='stub', ALLOW_STUB_PAYMENTS=False):
             self.assertEqual([e.id for e in self._errors()], ['ajna.E003'])
+        with override_settings(DEBUG=False, PAYMENT_GATEWAY='fonpay', ALLOW_STUB_PAYMENTS=False):  # a typo is free checkout too
+            self.assertEqual([e.id for e in self._errors()], ['ajna.E003'])
 
     def test_real_gateway_debug_or_explicit_staging_opt_in_pass(self):
         for overrides in ({'DEBUG': False, 'PAYMENT_GATEWAY': 'fonepay'}, {'DEBUG': True, 'PAYMENT_GATEWAY': 'stub'},

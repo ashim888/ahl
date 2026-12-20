@@ -5,7 +5,7 @@ from . import org_views, promo_views, views
 app_name = 'billing'
 
 urlpatterns = [
-    # Public — self-serve browsing & checkout (StubGateway for now, see billing/gateway.py)
+    # Public — self-serve browsing & checkout
     path('subscribe/', views.PlanBrowseView.as_view(), name='plan_browse'),
     path('subscribe/<int:pk>/', views.PlanDetailView.as_view(), name='plan_detail'),
     path('subscribe/<int:pk>/checkout/', views.subscribe_checkout, name='subscribe_checkout'),

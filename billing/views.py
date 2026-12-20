@@ -24,13 +24,12 @@ from users.decorators import role_required
 from users.models import User
 
 from . import fonepay, payments
-from .access import user_has_active_subscription, user_has_purchased_article
+from .access import article_is_accessible, user_has_active_subscription
 from .forms import GrantPurchaseForm, GrantSubscriptionForm, OrganizationForm, SubscriptionPlanForm
-from .gateway import charge_safely
 from . import org_views
 from .models import ArticlePurchase, Organization, OrganizationMember, Payment, SubscriptionPlan, UserSubscription
 from .money import format_money
-from .services import next_start_date, paid_through
+from .services import last_day, next_start_date, paid_through
 
 logger = logging.getLogger(__name__)
 
@@ -48,9 +47,8 @@ EXPIRING_SOON_WINDOW_DAYS = 7
 
 
 # -- Public — plan browsing & self-serve checkout ---------------------------
-# No real payment gateway is wired in yet (billing/gateway.py — StubGateway
-# always succeeds). These are real, self-serve flows a reader can complete
-# without editorial help; only the actual money-movement step is stubbed.
+# Paid through Fonepay (billing/payments.py) when PAYMENT_GATEWAY=fonepay. With
+# "stub" (development, tests) every checkout succeeds and no money moves.
 
 def build_comparison_matrix(plans):
     """One row per PlanFeature referenced by any of `plans`, each row's
@@ -127,31 +125,30 @@ def checkout_promo(request, *, kind, price, plan=None, article=None, course=None
 
 def _pay_with_quote(request, quote, *, kind, description, success, plan=None, article=None, course=None,
                     return_path='', buyer_pan=''):
-    """Charge `quote['price']` (after any promo code) through Fonepay or the
-    stub gateway — or, when a code made it free, grant it with no payment.
-    Returns a redirect, or None when the stub payment failed (message shown)."""
+    """Charge `quote['price']` (after any promo code) through Fonepay — or,
+    when a code made it free, grant it with no payment. Returns a redirect, or
+    the already-paid Payment when PAYMENT_GATEWAY is "stub"."""
     from . import promotions
 
     code = quote['code']
     item = {'plan': plan, 'article': article, 'course': course}
     if quote['is_free']:
-        promotions.grant_free(code, request.user, kind=kind, description=description, discount=quote['discount'], **item)
         request.session.pop(promotions.SESSION_KEY, None)
+        try:
+            promotions.grant_free(code, request.user, kind=kind, description=description, discount=quote['discount'], **item)
+        except promotions.PromoError as exc:  # used up since the page was shown (a double click, the last use)
+            messages.error(request, str(exc))
+            return redirect(request.get_full_path())
         messages.success(request, _('Done — code %(code)s covered the full price.') % {'code': code.code})
         return redirect(success)
     promo = {'promo_code': code, 'list_price': quote['list_price']} if code else {}
     if payments.uses_fonepay():
         return _start_fonepay(request, kind=kind, price=quote['price'], description=description,
                               return_path=return_path, buyer_pan=buyer_pan, **item, **promo)
-    result = charge_safely(request.user, quote['total'], description)
-    if not result.success:
-        messages.error(request, result.error or 'Payment failed — please try again.')
-        return None
     payment = payments.record_paid_payment(
         user=request.user, kind=kind, price=quote['price'], description=description, gateway=Payment.Gateway.STUB,
         return_path=return_path, buyer_pan=buyer_pan, **item, **promo,
     )
-    Payment.objects.filter(pk=payment.pk).update(gateway_trace_id=result.reference[:64])
     request.session.pop(promotions.SESSION_KEY, None)
     return payment
 
@@ -260,7 +257,7 @@ def subscribe_checkout(request, pk):
 
     next_path = _next_path(request)
     starts = next_start_date(request.user)
-    ends = starts + datetime.timedelta(days=plan.duration_days)
+    ends = last_day(starts, plan.duration_days)
     description = f'Subscription — {plan.name}'
 
     quote, handled = checkout_promo(request, kind=Payment.Kind.SUBSCRIPTION, price=plan.price, plan=plan)
@@ -277,8 +274,7 @@ def subscribe_checkout(request, pk):
                 'plan': plan.name, 'date': local_digits(date_format(ends, 'j F Y')),
             })
             return redirect(payments.success_url(result))
-        if result is not None:
-            return result
+        return result
 
     return render(request, 'billing/subscribe_checkout.html', {
         'plan': plan, 'starts': starts, 'ends': ends, 'is_renewal': starts > timezone.localdate(), 'quote': quote,
@@ -292,7 +288,8 @@ def purchase_checkout(request, slug):
         Article, slug=slug, status=Article.Status.PUBLISHED, access_type=Article.AccessType.PAY_PER_ARTICLE,
     )
 
-    if user_has_active_subscription(request.user) or user_has_purchased_article(request.user, article):
+    # The article page's own rule, so whoever it tells to buy can buy (a plan without unlimited articles).
+    if article_is_accessible(request.user, article):
         return redirect('articles:article_detail', slug=article.slug)
 
     description = f'Article — {article.title}'
@@ -308,8 +305,7 @@ def purchase_checkout(request, slug):
         if isinstance(result, Payment):
             messages.success(request, _('Purchased "%(title)s".') % {'title': article.title})
             return redirect('articles:article_detail', slug=article.slug)
-        if result is not None:
-            return result
+        return result
 
     return render(request, 'billing/purchase_checkout.html', {
         'article': article, 'quote': quote,

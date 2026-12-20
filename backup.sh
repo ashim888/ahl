@@ -12,24 +12,32 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-# Same .env this project's own settings.py loads via python-dotenv — reused
-# here rather than duplicating DB_NAME/DB_USER/DB_PASSWORD/MEDIA_ROOT in a
-# second place that could drift out of sync with the real config.
-if [ -f ".env" ]; then
-    set -a
-    # shellcheck disable=SC1091
-    source .env
-    set +a
-fi
+# setting NAME DEFAULT — from the environment, else the same .env settings.py
+# loads, else DEFAULT. The file is read, never `source`d: python-dotenv accepts
+# unquoted values with spaces (JOURNAL_NAME=Ajna Health Lens), which the shell
+# runs as a command, and that used to stop this script before it dumped anything.
+setting() {
+    local value="${!1:-}"
+    if [ -z "$value" ] && [ -f ".env" ]; then
+        value="$(sed -n "s/^[[:space:]]*\(export[[:space:]]\{1,\}\)\{0,1\}$1[[:space:]]*=[[:space:]]*//p" .env | tail -n 1 | tr -d '\r')"
+        case "$value" in
+            \"*) value="${value#\"}"; value="${value%%\"*}" ;;
+            \'*) value="${value#\'}"; value="${value%%\'*}" ;;
+            *) value="$(printf '%s' "$value" | sed 's/[[:space:]]#.*$//; s/[[:space:]]*$//')" ;;
+        esac
+    fi
+    printf '%s' "${value:-$2}"
+}
 
-DB_NAME="${DB_NAME:-ajna_health_lens}"
-DB_USER="${DB_USER:-ajna_user}"
-DB_HOST="${DB_HOST:-localhost}"
-DB_PORT="${DB_PORT:-3306}"
-MEDIA_ROOT="${MEDIA_ROOT:-media}"
-PRIVATE_MEDIA_ROOT="${PRIVATE_MEDIA_ROOT:-private_media}"
-BACKUP_DIR="${BACKUP_DIR:-backups}"
-BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-14}"
+DB_NAME="$(setting DB_NAME ajna_health_lens)"
+DB_USER="$(setting DB_USER ajna_user)"
+DB_PASSWORD="$(setting DB_PASSWORD "")"
+DB_HOST="$(setting DB_HOST localhost)"
+DB_PORT="$(setting DB_PORT 3306)"
+MEDIA_ROOT="$(setting MEDIA_ROOT media)"
+PRIVATE_MEDIA_ROOT="$(setting PRIVATE_MEDIA_ROOT private_media)"
+BACKUP_DIR="$(setting BACKUP_DIR backups)"
+BACKUP_RETENTION_DAYS="$(setting BACKUP_RETENTION_DAYS 14)"
 
 TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BACKUP_DIR"
@@ -37,9 +45,9 @@ mkdir -p "$BACKUP_DIR"
 echo "==> [1/3] Dumping MySQL database ($DB_NAME)"
 # MYSQL_PWD (not --password=...) so the DB password never shows up in `ps`
 # output — mysqldump/mysql both honor it the same way.
-MYSQL_PWD="${DB_PASSWORD:-}" mysqldump \
+MYSQL_PWD="$DB_PASSWORD" mysqldump \
     --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" \
-    --single-transaction --routines --triggers \
+    --single-transaction --routines --triggers --no-tablespaces \
     "$DB_NAME" | gzip > "$BACKUP_DIR/db-$TIMESTAMP.sql.gz"
 
 echo "==> [2/3] Archiving media directories ($MEDIA_ROOT, $PRIVATE_MEDIA_ROOT)"

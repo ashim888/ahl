@@ -234,7 +234,7 @@ class TrialTests(TestCase):
         self.client.post(reverse('billing:start_trial', args=['TRY7']))
         subscription = UserSubscription.objects.get(user=user)
         self.assertTrue(subscription.is_trial)
-        self.assertEqual(subscription.end_date, timezone.localdate() + datetime.timedelta(days=7))
+        self.assertEqual(subscription.end_date, timezone.localdate() + datetime.timedelta(days=6))  # 7 days, today included
         self.assertFalse(Payment.objects.exists())
         self.client.post(reverse('billing:start_trial', args=['TRY7']))
         self.assertEqual(UserSubscription.objects.filter(user=user).count(), 1)

@@ -79,7 +79,8 @@ def article_is_accessible(user, article):
     who don't want a subscription, not as an extra charge on top of one.
 
     An ARCHIVED article is checked **before** any of that — it requires
-    grants_full_archive (or editorial staff) regardless of whatever
+    grants_full_archive, having bought that very article (what a reader paid
+    for stays theirs), or editorial staff, regardless of whatever
     access_type it had while still active, so a once-open_access article
     doesn't stay permanently free by accident just because archiving
     doesn't touch access_type. This is why the check has to come before the
@@ -95,7 +96,7 @@ def article_is_accessible(user, article):
     if user.is_authenticated and getattr(user, 'is_editorial_staff', False):
         return True
     if article.status == article.Status.ARCHIVED:
-        return user_has_perk(user, 'grants_full_archive')
+        return user_has_perk(user, 'grants_full_archive') or user_has_purchased_article(user, article)
     if article.access_type == article.AccessType.OPEN_ACCESS:
         return True
     if user_has_perk(user, 'grants_unlimited_articles'):
