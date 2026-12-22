@@ -13,7 +13,7 @@ django-q2==1.11.0
 django-ratelimit==4.1.0
 Django==5.2.17
 djangorestframework==3.18.2
-docutils==0.23
+docutils==0.23.1
 mysqlclient==2.2.8
 pillow==13.0.0
 python-dotenv==1.2.2
